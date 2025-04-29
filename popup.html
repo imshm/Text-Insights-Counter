@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Text Insights Counter</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="light-theme" data-theme="light">
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-text-height"></i> Text Insights</h1>
+    </div>
+    
+    <div class="controls">
+      <div class="pro-toggle">
+        <span class="pro-label">PRO</span>
+        <label class="switch">
+          <input type="checkbox" id="pro-toggle" checked="false">
+          <span class="slider round pro-slider"></span>
+        </label>
+      </div>
+      <div class="theme-switch">
+        <i class="fas fa-moon"></i>
+        <label class="switch">
+          <input type="checkbox" id="theme-toggle">
+          <span class="slider round"></span>
+        </label>
+        <i class="fas fa-sun"></i>
+      </div>
+    </div>
+
+    <div class="welcome-message">
+      <h2>Welcome to Text Insights! <span class="wave">👋</span></h2>
+      <p>Paste text below or right-click on any webpage to count selected text.</p>
+    </div>
+
+    <div class="text-input">
+      <textarea id="text-input" placeholder="Paste your text here..."></textarea>
+    </div>
+
+    <div class="count-results">
+      <div class="count-item" id="char-count">
+        <div class="icon-container">
+          <i class="fas fa-font"></i>
+        </div>
+        <div class="count-details">
+          <h3>Characters</h3>
+          <div class="count-value">0</div>
+        </div>
+      </div>
+      
+      <div class="count-item" id="word-count">
+        <div class="icon-container">
+          <i class="fas fa-file-word"></i>
+        </div>
+        <div class="count-details">
+          <h3>Words</h3>
+          <div class="count-value">0</div>
+        </div>
+      </div>
+      
+      <div class="count-item" id="sentence-count">
+        <div class="icon-container">
+          <i class="fas fa-align-left"></i>
+        </div>
+        <div class="count-details">
+          <h3>Sentences</h3>
+          <div class="count-value">0</div>
+        </div>
+      </div>
+      
+      <div class="count-item" id="whitespace-count">
+        <div class="icon-container">
+          <i class="fas fa-square"></i>
+        </div>
+        <div class="count-details">
+          <h3>Whitespace</h3>
+          <div class="count-value">0</div>
+        </div>
+      </div>
+      
+      <div class="count-item" id="para-count">
+        <div class="icon-container">
+          <i class="fas fa-paragraph"></i>
+        </div>
+        <div class="count-details">
+          <h3>Paragraphs</h3>
+          <div class="count-value">0</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="pro-features" id="pro-features">
+      <h3><i class="fas fa-crown"></i> PRO Features</h3>
+      <div class="pro-feature-item available">
+        <i class="fas fa-clock"></i>
+        <span>Reading Time Estimate</span>
+      </div>
+      <div class="pro-feature-item available">
+        <i class="fas fa-chart-bar"></i>
+        <span>Text Statistics & Readability</span>
+      </div>
+      <div class="pro-feature-item available">
+        <i class="fas fa-history"></i>
+        <span>History & Comparison</span>
+      </div>
+      <div class="pro-feature-item available">
+        <i class="fas fa-filter"></i>
+        <span>Advanced Filtering Options</span>
+      </div>
+      <div class="pro-feature-item available">
+        <i class="fas fa-chart-pie"></i>
+        <span>Character Frequency Analysis</span>
+      </div>
+      <div class="pro-feature-item available">
+        <i class="fas fa-code"></i>
+        <span>HTML Code Detection/Exclusion</span>
+      </div>
+    </div>
+
+    <div class="reading-time-container pro-only">
+      <h3><i class="fas fa-book-reader"></i> Reading Time</h3>
+      <div class="reading-speeds">
+        <div class="reading-speed-option">
+          <input type="radio" id="slow-reader" name="reading-speed" value="150">
+          <label for="slow-reader">
+            <div class="speed-name">Slow</div>
+            <div class="speed-value">150 wpm</div>
+          </label>
+        </div>
+        <div class="reading-speed-option">
+          <input type="radio" id="average-reader" name="reading-speed" value="200" checked>
+          <label for="average-reader">
+            <div class="speed-name">Average</div>
+            <div class="speed-value">200 wpm</div>
+          </label>
+        </div>
+        <div class="reading-speed-option">
+          <input type="radio" id="fast-reader" name="reading-speed" value="300">
+          <label for="fast-reader">
+            <div class="speed-name">Fast</div>
+            <div class="speed-value">300 wpm</div>
+          </label>
+        </div>
+      </div>
+      <div class="reading-time-result">
+        <div class="reading-time-value">0 min 0 sec</div>
+        <div class="reading-time-visual">
+          <i class="fas fa-hourglass-start"></i>
+          <div class="time-bar">
+            <div class="time-bar-fill"></div>
+          </div>
+          <i class="fas fa-hourglass-end"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="readability-container pro-only">
+      <h3><i class="fas fa-chart-line"></i> Readability Analysis</h3>
+      <div class="readability-metrics">
+        <div class="readability-metric">
+          <div class="metric-name">Flesch Reading Ease</div>
+          <div class="metric-value" id="flesch-score">-</div>
+          <div class="metric-gauge">
+            <div class="gauge-fill" id="flesch-gauge"></div>
+          </div>
+          <div class="metric-description" id="flesch-desc">-</div>
+        </div>
+        <div class="readability-metric">
+          <div class="metric-name">Grade Level</div>
+          <div class="metric-value" id="grade-level">-</div>
+          <div class="metric-gauge">
+            <div class="gauge-fill" id="grade-gauge"></div>
+          </div>
+          <div class="metric-description" id="grade-desc">-</div>
+        </div>
+      </div>
+      
+      <div class="word-stats">
+        <div class="word-stat">
+          <i class="fas fa-ruler"></i>
+          <div class="stat-info">
+            <div class="stat-label">Avg. Word Length</div>
+            <div class="stat-value" id="avg-word-length">-</div>
+          </div>
+        </div>
+        <div class="word-stat">
+          <i class="fas fa-align-left"></i>
+          <div class="stat-info">
+            <div class="stat-label">Avg. Sentence Length</div>
+            <div class="stat-value" id="avg-sentence-length">-</div>
+          </div>
+        </div>
+        <div class="word-stat">
+          <i class="fas fa-percentage"></i>
+          <div class="stat-info">
+            <div class="stat-label">Complex Words</div>
+            <div class="stat-value" id="complex-words">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Character Frequency Analysis -->
+    <div class="char-frequency-container pro-only">
+      <h3><i class="fas fa-chart-pie"></i> Character Frequency</h3>
+      <div class="frequency-tabs">
+        <button class="frequency-tab active" data-tab="letters">Letters</button>
+        <button class="frequency-tab" data-tab="punctuation">Punctuation</button>
+        <button class="frequency-tab" data-tab="symbols">Symbols</button>
+      </div>
+      <div class="frequency-chart" id="frequency-chart">
+        <!-- Bars will be generated here -->
+      </div>
+      <div class="top-characters">
+        <div class="top-character">
+          <div class="character-info">
+            <div class="character">-</div>
+            <div class="character-count">0</div>
+          </div>
+          <div class="character-bar">
+            <div class="character-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- HTML Detection -->
+    <div class="html-detection-container pro-only">
+      <h3><i class="fas fa-code"></i> HTML Detection</h3>
+      <div class="html-stats">
+        <div class="html-stat">
+          <i class="fas fa-tag"></i>
+          <div class="stat-info">
+            <div class="stat-label">HTML Tags</div>
+            <div class="stat-value" id="html-tags-count">0</div>
+          </div>
+        </div>
+        <div class="html-stat">
+          <i class="fas fa-code"></i>
+          <div class="stat-info">
+            <div class="stat-label">Code Blocks</div>
+            <div class="stat-value" id="code-blocks-count">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="html-exclude-option">
+        <label class="exclude-html">
+          <input type="checkbox" id="exclude-html"> 
+          <span>Exclude HTML from counts</span>
+        </label>
+      </div>
+      <div class="html-actions">
+        <button id="extract-text-btn"><i class="fas fa-filter"></i> Extract Plain Text</button>
+      </div>
+    </div>
+    
+    <!-- Text History -->
+    <div class="history-container pro-only">
+      <h3><i class="fas fa-history"></i> Text History</h3>
+      <div class="history-list" id="history-list">
+        <!-- History items will be added here -->
+        <div class="empty-history">No saved entries yet</div>
+      </div>
+      <div class="history-actions">
+        <button id="save-text-btn"><i class="fas fa-save"></i> Save Current Text</button>
+        <button id="compare-btn" disabled><i class="fas fa-columns"></i> Compare Selected</button>
+      </div>
+    </div>
+    
+    <!-- Advanced Filtering -->
+    <div class="filtering-container pro-only">
+      <h3><i class="fas fa-filter"></i> Text Filtering</h3>
+      <div class="filter-options">
+        <div class="filter-option">
+          <input type="checkbox" id="filter-punctuation">
+          <label for="filter-punctuation">Remove punctuation</label>
+        </div>
+        <div class="filter-option">
+          <input type="checkbox" id="filter-numbers">
+          <label for="filter-numbers">Remove numbers</label>
+        </div>
+        <div class="filter-option">
+          <input type="checkbox" id="filter-stopwords">
+          <label for="filter-stopwords">Remove common words</label>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button id="apply-filters-btn"><i class="fas fa-magic"></i> Apply Filters</button>
+        <button id="reset-filters-btn"><i class="fas fa-undo"></i> Reset</button>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button id="copy-btn"><i class="fas fa-copy"></i> Copy Stats</button>
+      <button id="clear-btn"><i class="fas fa-trash"></i> Clear</button>
+    </div>
+    
+    <div class="footer">
+      <a href="https://chrome.google.com/webstore" id="rate-link" target="_blank">
+        <i class="fas fa-star"></i> Rate this extension
+      </a>
+      <a href="privacy.html" target="_blank">
+        <i class="fas fa-shield-alt"></i> Privacy Policy
+      </a>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
