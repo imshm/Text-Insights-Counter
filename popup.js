@@ -103,23 +103,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Text input event
+  // Text input event (PRO features debounced for performance on large text)
+  let proDebounceTimer = null;
   textInput.addEventListener('input', function() {
     const text = this.value;
     countText(text);
-    
-    // Only update PRO features if PRO is enabled
+
+    // Debounce expensive PRO features
     if (document.body.classList.contains('proEnabled') && proFeaturesInitialized) {
-      updateReadingTime();
-      calculateReadability();
-      analyzeCharacterFrequency(text);
-      detectHtmlContent(text);
+      clearTimeout(proDebounceTimer);
+      proDebounceTimer = setTimeout(() => {
+        updateReadingTime();
+        calculateReadability();
+        analyzeCharacterFrequency(text);
+        detectHtmlContent(text);
+      }, 300);
     }
-    
+
     if (chrome.storage && chrome.storage.local) {
       chrome.storage.local.set({'savedText': text});
     }
-    
+
     // Update badge
     const wordCountValue = text.trim() === '' ? 0 : text.trim().split(/\s+/).filter(word => word.length > 0).length;
     chrome.runtime.sendMessage({
@@ -159,18 +163,18 @@ Whitespace: ${whitespaceCount.textContent}`;
     navigator.clipboard.writeText(text).then(function() {
       copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
       copyBtn.classList.add('pulse');
-      
+
       // Show toast notification
       const toast = document.createElement('div');
       toast.className = 'toast-notification';
       toast.innerHTML = '<i class="fas fa-check-circle"></i> Stats copied to clipboard!';
       document.body.appendChild(toast);
-      
+
       // Animate toast
       setTimeout(() => {
         toast.classList.add('show-toast');
       }, 10);
-      
+
       // Remove toast after animation
       setTimeout(() => {
         toast.classList.remove('show-toast');
@@ -178,11 +182,13 @@ Whitespace: ${whitespaceCount.textContent}`;
           document.body.removeChild(toast);
         }, 300);
       }, 2000);
-      
+
       setTimeout(function() {
         copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy Stats';
         copyBtn.classList.remove('pulse');
       }, 2000);
+    }).catch(function() {
+      showToast('Failed to copy to clipboard', 'error');
     });
   });
 
@@ -917,14 +923,10 @@ Whitespace: ${whitespaceCount.textContent}`;
       window.originalHtmlText = html;
     }
     
-    // Create a temporary div
-    const tempDiv = document.createElement('div');
-    
-    // Set the HTML content
-    tempDiv.innerHTML = html;
-    
-    // Get the text content
-    let plainText = tempDiv.textContent || tempDiv.innerText || '';
+    // Parse HTML safely using DOMParser (does not execute scripts)
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    let plainText = doc.body.textContent || '';
     
     // Update textarea
     textInput.value = plainText;
