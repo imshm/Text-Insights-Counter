@@ -53,3 +53,23 @@ test('the chosen look is there from the first frame', async ({ openPopup }) => {
   await expect.poll(() => page.evaluate(() => window.looks.length)).toBe(20);
   expect(new Set(await page.evaluate(() => window.looks))).toEqual(new Set(['new']));
 });
+
+for (const [before, after] of [['simple', 'new'], ['new', 'simple'], ['new', 'new']]) {
+  test(`no frame without a style, opened as ${before} and saved as ${after}`, async ({ openPopup, worker }) => {
+    const first = await openPopup({ look: before });
+    await first.close();
+    await worker.evaluate((look) => chrome.storage.local.set({ look }), after);
+    // Without a style the message box is visible. If that ever was so, it fades out now.
+    const page = await openPopup({}, (tab) => tab.addInitScript(() => {
+      window.frames = [];
+      const look = () => {
+        const box = document.querySelector('.toast-notification');
+        if (box) window.frames.push(getComputedStyle(box).opacity);
+        if (window.frames.length < 25) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    }));
+    await expect.poll(() => page.evaluate(() => window.frames.length)).toBe(25);
+    expect([...new Set(await page.evaluate(() => window.frames))]).toEqual(['0']);
+  });
+}

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <title>Text Insights Counter</title>
-  <!-- One page, two looks. startup.js switches one of them on. -->
+  <!-- One page, two looks. All styles are loaded before the first frame, then startup.js switches one look off. -->
   <link rel="stylesheet" href="simple.css" data-look="simple">
-  <link rel="stylesheet" href="look.css" data-look="new" media="not all">
-  <link rel="stylesheet" href="new.css" data-look="new" media="not all">
+  <link rel="stylesheet" href="look.css" data-look="new">
+  <link rel="stylesheet" href="new.css" data-look="new">
   <script src="startup.js"></script>
   <script type="module" src="popup.js"></script>
 </head>

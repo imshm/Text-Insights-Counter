@@ -13,7 +13,7 @@
   };
   const dress = (look) => {
     root.dataset.look = look;
-    for (const sheet of document.querySelectorAll('link[data-look]')) sheet.media = sheet.dataset.look === look ? 'all' : 'not all';
+    for (const { sheet, dataset } of document.querySelectorAll('link[data-look]')) sheet.disabled = dataset.look !== look;
   };
 
   paint();
