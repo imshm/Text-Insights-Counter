@@ -4,7 +4,8 @@ import path from 'node:path';
 import { test as base, chromium, expect } from '@playwright/test';
 
 export { expect };
-export const extensionDir = path.join(import.meta.dirname, '../../extension');
+/** `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in the zip. */
+export const extensionDir = path.resolve(process.env.EXTENSION_DIR ?? path.join(import.meta.dirname, '../../extension'));
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>A page</title>
 <p>First line of the page.</p><p>Second line, with more words.</p>

@@ -61,6 +61,7 @@
   --focus: #f4b731;
 }
 
+html { scrollbar-width: thin; scrollbar-color: var(--line) var(--mat); }
 *, ::before, ::after { box-sizing: border-box; }
 :where(h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, table) { margin: 0; padding: 0; }
 :where(ul, ol) { list-style: none; }

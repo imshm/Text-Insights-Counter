@@ -1,97 +1,53 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <title>Text Insights Counter - Privacy Policy</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      line-height: 1.6;
-      color: #202124;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    
-    h1 {
-      color: #4285f4;
-      border-bottom: 1px solid #dadce0;
-      padding-bottom: 10px;
-    }
-    
-    h2 {
-      color: #4285f4;
-      margin-top: 30px;
-    }
-    
-    p {
-      margin-bottom: 15px;
-    }
-    
-    .last-updated {
-      color: #5f6368;
-      font-style: italic;
-      margin-bottom: 30px;
-    }
-    
-    .contact {
-      background-color: #f8f9fa;
-      padding: 15px;
-      border-radius: 8px;
-      margin-top: 40px;
-    }
-  </style>
-  <link rel="stylesheet" href="icons/fontawesome/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy, Text Insights Counter</title>
+  <script src="startup.js"></script>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="look.css">
+  <link rel="stylesheet" href="privacy.css">
 </head>
 <body>
-  <h1><i class="fas fa-text-height"></i> Privacy Policy - Text Insights Counter</h1>
-  <p class="last-updated">Last Updated: March 2, 2026</p>
-  
-  <p>Thank you for using Text Insights Counter. We are committed to protecting your privacy and ensuring a secure experience when using our extension. This Privacy Policy outlines what information we collect, how we use it, and what choices you have regarding your data.</p>
-  
-  <h2><i class="fas fa-info-circle"></i> Information We Collect</h2>
-  
-  <p><strong>We do not collect any personal information.</strong> Text Insights Counter operates entirely locally on your device and does not transmit any data to external servers. Here's what happens with your data:</p>
-  
-  <ul>
-    <li>Text you analyze is processed entirely within your browser</li>
-    <li>Your preferences (like theme settings) are stored locally in your browser using Chrome's storage API</li>
-    <li>No text, usage statistics, or personal information is sent to our servers or third parties</li>
-  </ul>
-  
-  <h2><i class="fas fa-key"></i> Required Permissions</h2>
-  
-  <p>Our extension requires the following permissions:</p>
-  
-  <ul>
-    <li><strong>activeTab</strong>: Allows the extension to access the content of the current tab when you use the right-click menu function</li>
-    <li><strong>contextMenus</strong>: Enables the right-click menu functionality to count selected text</li>
-    <li><strong>storage</strong>: Saves your preferences (theme, pro status) locally in your browser</li>
-  </ul>
-  
-  <h2><i class="fas fa-database"></i> Data Storage</h2>
-  
-  <p>We use Chrome's built-in storage API to save your preferences locally. This includes:</p>
-  
-  <ul>
-    <li>Your selected theme (light/dark)</li>
-    <li>Most recent text you've analyzed (for convenience if you close and reopen the popup)</li>
-    <li>PRO feature status (if enabled or disabled)</li>
-  </ul>
-  
-  <p>This data never leaves your device and is stored only in your browser.</p>
-  
-  <h2><i class="fas fa-clipboard-list"></i> Changes to the Privacy Policy</h2>
-  
-  <p>We may update this Privacy Policy from time to time. We will notify you of any changes by updating the "Last Updated" date at the top of this policy. We encourage you to review this Privacy Policy periodically to stay informed about our data practices.</p>
-  
-  <h2><i class="fas fa-crown"></i> PRO Features</h2>
-  
-  <p>The PRO features in Text Insights Counter are available to all users free of charge. You can enable or disable these features at any time using the PRO toggle. No payment or subscription is required to access any functionality within the extension.</p>
-  
-  <div class="contact">
-    <h2><i class="fas fa-envelope"></i> Contact Us</h2>
-    <p>If you have any questions or concerns about this Privacy Policy or our extension, please contact us at:</p>
-    <p>Email: <a href="mailto:contact@textinsights.imshyam.in">contact@textinsights.imshyam.in</a></p>
-  </div>
+  <header><p class="name"><img src="icons/icon48.png" width="24" height="24" alt="">Text Insights</p></header>
+  <main class="sheet">
+    <h1>Privacy</h1>
+    <p class="date">Last changed: December 26, 2026</p>
+    <p class="lead">Your text stays on your device. The extension sends nothing anywhere. There is no account, no tracking and no advertising.</p>
+
+    <h2>What happens with your text</h2>
+    <p>The extension counts your text on your own device. It only reads:</p>
+    <ul>
+      <li>the text you type or paste into its window</li>
+      <li>the text you have selected on a page, at the moment you click “Count selected text” in the right-click menu</li>
+    </ul>
+    <p>It uses this text only for the numbers and tools you see. Nobody else gets it. There is no server, and the extension’s own rules block every connection to the internet.</p>
+
+    <h2>What is kept, and where</h2>
+    <p>These things are kept in the storage of your browser, on your device:</p>
+    <ul>
+      <li>the text in the box, so that it is still there when you open the window again</li>
+      <li>up to five texts that you saved yourself, with the date</li>
+      <li>your settings: theme, PRO switch and reading speed</li>
+    </ul>
+    <p>They are not copied to your other devices.</p>
+
+    <h2>How to delete it</h2>
+    <p>“Clear” empties the box and the kept text. Every saved text has its own button to delete it. When you remove the extension from the browser, all of it is deleted.</p>
+
+    <h2>What the permissions are for</h2>
+    <dl>
+      <div><dt>activeTab, scripting</dt><dd>To read your selection, only in the tab where you click “Count selected text”.</dd></div>
+      <div><dt>contextMenus</dt><dd>To add “Count selected text” to the right-click menu.</dd></div>
+      <div><dt>storage</dt><dd>To keep the things listed above.</dd></div>
+    </dl>
+
+    <h2>Google’s rules</h2>
+    <p>The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+
+    <h2>Questions</h2>
+    <p>Write to <a href="mailto:contact@textinsights.imshyam.in">contact@textinsights.imshyam.in</a>. I use your address only to answer you. The website has <a href="https://textinsights.imshyam.in/privacy">the same policy</a>, with a few lines about the website itself.</p>
+  </main>
 </body>
 </html>
