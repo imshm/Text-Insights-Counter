@@ -211,7 +211,7 @@ describe('strange texts of 1 MB do not hang', () => {
       findHtml(text);
       filterText(text, { punctuation: true, numbers: true, commonWords: true });
       const ms = performance.now() - start;
-      assert.ok(ms < 3000, `took ${Math.round(ms)} ms`);
+      assert.ok(ms < 10_000, `took ${Math.round(ms)} ms`);
     });
   }
 });

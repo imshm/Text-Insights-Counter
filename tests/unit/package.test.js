@@ -31,7 +31,7 @@ test('the pages may not contact anything', () => {
 });
 
 test('the only addresses in the code are links for people', () => {
-  const allowed = ['https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews', 'https://textinsights.imshyam.in', 'https://textinsights.imshyam.in/privacy', 'http://www.w3.org/2000/svg'];
+  const allowed = ['https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews', 'https://textinsights.imshyam.in', 'https://textinsights.imshyam.in/privacy', 'http://www.w3.org/2000/svg', 'https://fontawesome.com,', 'https://fontawesome.com/license/free'];
   for (const file of code) for (const [address] of read(file).matchAll(/https?:\/\/[^\s"'`)]+/g)) assert.ok(allowed.includes(address), `${file}: ${address}`);
 });
 

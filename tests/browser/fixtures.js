@@ -12,6 +12,9 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>A page</title>
 <iframe srcdoc="<p>Text in a frame.</p>"></iframe>`;
 
 export const test = base.extend({
+  /** The look of the popup, set for the whole run in playwright.config.js. */
+  look: ['simple', { option: true }],
+
   context: async ({ colorScheme, contextOptions }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
@@ -37,9 +40,9 @@ export const test = base.extend({
   },
 
   /** Opens the popup as a page. `saved` is what the storage of the extension already holds. */
-  openPopup: async ({ context, worker, extensionId }, use) => {
+  openPopup: async ({ context, worker, extensionId, look }, use) => {
     await use(async (saved = {}, prepare = () => {}) => {
-      await worker.evaluate((values) => chrome.storage.local.set(values), saved);
+      await worker.evaluate((values) => chrome.storage.local.set(values), look === 'new' ? { look, ...saved } : saved);
       const page = await context.newPage();
       await prepare(page);
       await page.goto(`chrome-extension://${extensionId}/popup.html`);

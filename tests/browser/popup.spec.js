@@ -101,7 +101,7 @@ test('a text typed just before the popup closes is still there', async ({ openPo
   await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('savedText')).savedText)).toBe('last words');
 });
 
-test('the same in the real popup, closed right after the last key', async ({ context, worker, extensionId }) => {
+test('the last words are there again when the real popup is closed right after the last key', async ({ context, worker, extensionId, openPopup }) => {
   const inside = await context.newPage();
   await inside.goto(`chrome-extension://${extensionId}/privacy.html`);
   const popup = (work) => inside.evaluate(work);
@@ -115,7 +115,31 @@ test('the same in the real popup, closed right after the last key', async ({ con
     box.dispatchEvent(new view.Event('input', { bubbles: true }));
     view.close();
   });
+  const again = await openPopup();
+  await expect(again.locator('#text-input')).toHaveValue('typed at the last moment');
   await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('savedText')).savedText)).toBe('typed at the last moment');
+});
+
+test('clear leaves no copy of the text anywhere', async ({ openPopup, worker }) => {
+  const first = await openPopup();
+  await first.locator('#text-input').fill('my secret text');
+  await first.close();
+  const page = await openPopup();
+  await expect(page.locator('#text-input')).toHaveValue('my secret text');
+  await page.locator('#clear-btn').click();
+  await expect.poll(async () => JSON.stringify([
+    await worker.evaluate(() => chrome.storage.local.get(null)),
+    await page.evaluate(() => ({ ...localStorage })),
+  ])).not.toContain('secret');
+});
+
+test('a text from the right click is newer than the last words in the popup', async ({ openPopup, worker }) => {
+  const page = await openPopup();
+  await page.locator('#text-input').fill('last words');
+  await page.close();
+  await worker.evaluate(() => chrome.storage.local.set({ savedText: 'from the right click', savedAt: Date.now() }));
+  const again = await openPopup();
+  await expect(again.locator('#text-input')).toHaveValue('from the right click');
 });
 
 test('nothing can leave the popup', async ({ openPopup, site }) => {

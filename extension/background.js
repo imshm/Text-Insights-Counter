@@ -20,7 +20,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const text = (await readSelection(tab?.id, info.frameId)) || info.selectionText || '';
   if (!text.trim()) return;
   // The popup reads the saved text when it opens, so the text has to be there first.
-  await chrome.storage.local.set({ savedText: text });
+  await chrome.storage.local.set({ savedText: text, savedAt: Date.now() });
   showWords(countText(text).words);
   // Older versions of Chrome do not let an extension open its popup. Then the icon shows the words, and a click on it the rest.
   await chrome.action.openPopup(tab?.windowId > 0 ? { windowId: tab.windowId } : undefined).catch(() => {});

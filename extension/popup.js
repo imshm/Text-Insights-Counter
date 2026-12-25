@@ -1,4 +1,4 @@
-// The text box, the numbers, the theme and the messages. Everything behind the PRO switch is in pro.js.
+// The text box, the numbers, the two looks, the theme and the messages. Everything behind the PRO switch is in pro.js.
 import { countText } from './lib/counting.js';
 import { showWords } from './lib/badge.js';
 import { withoutHtml } from './lib/html.js';
@@ -26,9 +26,10 @@ function count() {
   counts = countText(counted);
   for (const cell of cells) {
     const text = counts[cell.dataset.count].toLocaleString('en-US');
-    cell.firstElementChild.textContent = text;
+    cell.querySelector('.count-value').textContent = text;
     cell.style.setProperty('--digits', text.length * 0.57); // the width of the number, in font sizes
   }
+  find('#welcome').hidden = box.value !== '';
   showWords(counts.words);
 }
 
@@ -70,15 +71,21 @@ async function save() {
   const text = unsaved;
   unsaved = null;
   try {
-    await chrome.storage.local.set({ savedText: text });
+    await chrome.storage.local.set({ savedText: text, savedAt: Date.now() });
+    globalThis.startup.forgetLastWords();
   } catch {
     say('This text is too long to keep. It is gone when you close this window.', { bad: true });
   }
 }
 
-// The popup is closed by a click anywhere else. This is the last moment.
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-window.addEventListener('pagehide', save);
+/** The popup is closed by a click anywhere else, and Chrome does not wait for chrome.storage. */
+function saveNow() {
+  if (unsaved === null) return;
+  globalThis.startup.keepLastWords(unsaved);
+  save();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.addEventListener('pagehide', saveNow);
 
 // ---------------------------------------------------------------- changing the text for the user
 
@@ -140,6 +147,39 @@ async function copy(text, message) {
   }
 }
 
+// ---------------------------------------------------------------- the two looks
+
+/** Where every block stands: first the parent, then its children in order. The keyboard follows the same order as the eye. */
+const PLACES = {
+  simple: [
+    ['.top', '.name', '#look-btn'],
+    ['.controls', '.pro-head', '.theme'],
+    ['main', '.controls', '#welcome', '.write', '.numbers', '#pro', '.actions'],
+  ],
+  new: [
+    ['.top', '.name', '#look-btn', '.theme'],
+    ['main', '.numbers', '.write', '.actions', '.pro-head', '#pro', '.controls', '#welcome'],
+  ],
+};
+const lookButton = find('#look-btn');
+
+function showLook(look) {
+  globalThis.startup.setLook(look);
+  for (const [parent, ...children] of PLACES[look]) find(parent).append(...children.map(find));
+  lookButton.lastElementChild.textContent = look === 'new' ? 'Simple look' : 'New look';
+  box.placeholder = look === 'new'
+    ? 'Type or paste your text here.\n\nOr select text on any page, right-click it and choose “Count selected text”.'
+    : 'Paste your text here...';
+}
+
+lookButton.addEventListener('click', () => {
+  const look = document.documentElement.dataset.look === 'new' ? 'simple' : 'new';
+  chrome.storage.local.set({ look });
+  showLook(look);
+  scrollTo(0, 0);
+  lookButton.focus(); // moving the blocks takes the focus away
+});
+
 // ---------------------------------------------------------------- start
 
 const pro = createPro({ getText: () => box.value, replaceText, undo, say, recount: () => { count(); showPro(); } });
@@ -147,11 +187,11 @@ const pro = createPro({ getText: () => box.value, replaceText, undo, say, recoun
 box.addEventListener('input', () => { forgetBefore(); textChanged(); });
 
 for (const cell of cells) {
-  const name = cell.lastElementChild;
+  const name = cell.querySelector('.count-name');
   const label = name.textContent;
   cell.addEventListener('click', async () => {
     if (countLater.timer) count();
-    if (!(await copy(String(counts[cell.dataset.count]), `${label}: ${cell.firstElementChild.textContent} copied`))) return;
+    if (!(await copy(String(counts[cell.dataset.count]), `${label}: ${cell.querySelector('.count-value').textContent} copied`))) return;
     name.textContent = 'Copied';
     cell.classList.add('is-copied');
     setTimeout(() => { name.textContent = label; cell.classList.remove('is-copied'); }, 1200);
@@ -160,8 +200,8 @@ for (const cell of cells) {
 
 find('#copy-btn').addEventListener('click', () => {
   if (countLater.timer) count();
-  const names = { words: 'Words', characters: 'Characters', charactersNoSpaces: 'Characters without spaces', sentences: 'Sentences', paragraphs: 'Paragraphs', whitespace: 'Whitespace' };
-  copy(Object.entries(names).map(([key, name]) => `${name}: ${counts[key].toLocaleString('en-US')}`).join('\n'), 'All numbers copied');
+  const names = { characters: 'Characters', charactersNoSpaces: 'Characters without spaces', words: 'Words', paragraphs: 'Paragraphs', sentences: 'Sentences', whitespace: 'Whitespace' };
+  copy(Object.entries(names).map(([key, name]) => `${name}: ${counts[key].toLocaleString('en-US')}`).join('\n'), 'Stats copied');
 });
 
 find('#clear-btn').addEventListener('click', () => {
@@ -179,6 +219,8 @@ for (const choice of document.getElementsByName('theme')) {
 
 const saved = await globalThis.startup.saved;
 
+showLook(saved.look === 'new' ? 'new' : 'simple');
+
 // Version 1.1.0 only knew dark or not dark, and wrote it down when somebody used the switch.
 const theme = saved.theme ?? { true: 'dark', false: 'light' }[saved.darkTheme] ?? 'system';
 globalThis.startup.setTheme(theme);
@@ -189,5 +231,7 @@ await pro.start(saved);
 count();
 if (pro.isOn()) pro.show(box.value, counted, counts);
 document.documentElement.classList.remove('is-waiting');
+if (saved.rescued) saveLater();
+else globalThis.startup.forgetLastWords();
 box.focus({ preventScroll: true });
 box.scrollTop = 0;

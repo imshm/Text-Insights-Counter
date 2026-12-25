@@ -20,9 +20,12 @@ function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'icon');
   svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `#i-${name}`);
-  svg.append(use);
+  for (const [look, set] of [['only-simple', 's'], ['only-new', 'i']]) {
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('class', look);
+    use.setAttribute('href', `#${set}-${name}`);
+    svg.append(use);
+  }
   return svg;
 }
 
@@ -168,7 +171,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
     // The list begins with the newest text. In the table the older one comes first.
     const [newer, older] = (await readHistory()).filter(({ id }) => ids.includes(String(id)));
     if (!newer || !older) return;
-    const names = { words: 'Words', characters: 'Characters', charactersNoSpaces: 'No spaces', sentences: 'Sentences', paragraphs: 'Paragraphs', whitespace: 'Whitespace' };
+    const names = { characters: 'Characters', charactersNoSpaces: 'No spaces', words: 'Words', sentences: 'Sentences', paragraphs: 'Paragraphs', whitespace: 'Whitespace' };
     const [first, second] = [older, newer].map((entry) => countText(entry.text));
     find('#comparison-first').replaceChildren('Older', make('span', { textContent: previewOf(older), title: previewOf(older) }));
     find('#comparison-second').replaceChildren('Newer', make('span', { textContent: previewOf(newer), title: previewOf(newer) }));
@@ -207,12 +210,16 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
   for (const chip of chips) chip.addEventListener('change', () => { find('#apply-filters-btn').disabled = !chips.some((each) => each.checked); });
   find('#apply-filters-btn').addEventListener('click', () => {
     const [punctuation, numbers, commonWords] = chips.map((chip) => chip.checked);
-    if (!replaceText(filterText(getText(), { punctuation, numbers, commonWords }), 'Taken out of the text')) say('There is nothing of that in the text');
+    if (!replaceText(filterText(getText(), { punctuation, numbers, commonWords }), 'Filters applied')) say('There is nothing of that in the text');
   });
-  find('#reset-filters-btn').addEventListener('click', undo);
+  find('#reset-filters-btn').addEventListener('click', () => {
+    undo();
+    for (const chip of chips) chip.checked = false;
+    find('#apply-filters-btn').disabled = true;
+  });
 
   leaveHtmlOut.addEventListener('change', recount);
-  find('#extract-text-btn').addEventListener('click', () => replaceText(withoutHtml(getText()), 'HTML taken out of the text'));
+  find('#extract-text-btn').addEventListener('click', () => replaceText(withoutHtml(getText()), 'HTML tags removed'));
 
   find('#save-text-btn').addEventListener('click', saveText);
   find('#compare-btn').addEventListener('click', compare);
