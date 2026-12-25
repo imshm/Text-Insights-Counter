@@ -1,0 +1,79 @@
+// Every test gets its own Chromium with the real extension in it. Google Chrome ignores --load-extension, Playwright's Chromium does not.
+import http from 'node:http';
+import path from 'node:path';
+import { test as base, chromium, expect } from '@playwright/test';
+
+export { expect };
+export const extensionDir = path.join(import.meta.dirname, '../../extension');
+
+const PAGE = `<!doctype html><meta charset="utf-8"><title>A page</title>
+<p>First line of the page.</p><p>Second line, with more words.</p>
+<iframe srcdoc="<p>Text in a frame.</p>"></iframe>`;
+
+export const test = base.extend({
+  context: async ({ colorScheme, contextOptions }, use) => {
+    const context = await chromium.launchPersistentContext('', {
+      channel: 'chromium',
+      viewport: { width: 400, height: 600 },
+      colorScheme,
+      ...contextOptions,
+      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, '--enable-unsafe-extension-debugging'],
+    });
+    // The tests must not touch the real clipboard of the computer they run on.
+    await context.addInitScript(() => {
+      navigator.clipboard.writeText = async (text) => { window.copied = text; };
+    });
+    await use(context);
+    await context.close();
+  },
+
+  worker: async ({ context }, use) => {
+    await use(context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker')));
+  },
+
+  extensionId: async ({ worker }, use) => {
+    await use(new URL(worker.url()).host);
+  },
+
+  /** Opens the popup as a page. `saved` is what the storage of the extension already holds. */
+  openPopup: async ({ context, worker, extensionId }, use) => {
+    await use(async (saved = {}, prepare = () => {}) => {
+      await worker.evaluate((values) => chrome.storage.local.set(values), saved);
+      const page = await context.newPage();
+      await prepare(page);
+      await page.goto(`chrome-extension://${extensionId}/popup.html`);
+      return page;
+    });
+  },
+
+  /** A small website that remembers what was asked of it. */
+  site: async ({}, use) => {
+    const requests = [];
+    const server = http.createServer((request, response) => {
+      requests.push(request.url);
+      response.setHeader('content-type', 'text/html; charset=utf-8');
+      response.end(PAGE);
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    await use({ url: `http://127.0.0.1:${server.address().port}/`, requests });
+    server.closeAllConnections();
+    server.close();
+  },
+});
+
+export const number = (page, name) => page.locator(`#${name}-count .count-value`);
+
+/** The PRO switch, however it is drawn. */
+export async function switchPro(page, on) {
+  const toggle = page.locator('#pro-toggle');
+  await expect(toggle).toBeEnabled();
+  if ((await toggle.isChecked()) !== on) await toggle.evaluate((input) => input.click());
+}
+
+/** 1.1.0 shows a loading screen before the PRO part works. */
+export async function proReady(page) {
+  await expect(page.locator('#flesch-score')).not.toHaveText('-');
+  await expect(page.locator('.loading-overlay')).toHaveCount(0);
+}
+
+export const PRO = { proStatus: 'active' };

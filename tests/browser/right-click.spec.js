@@ -1,0 +1,95 @@
+// The real toolbar popup, opened by the real background script. Chrome's own menu can not be clicked from a test,
+// so the click event is sent by hand. The permission that a real click gives (activeTab) comes from a real icon click.
+import { chromium } from '@playwright/test';
+import { expect, extensionDir, test } from './fixtures.js';
+
+const click = (worker, info) => worker.evaluate(async (details) => {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  chrome.contextMenus.onClicked.dispatch({ menuItemId: 'countSelectedText', editable: false, frameId: 0, ...details }, tab);
+}, info);
+
+/** A page of the extension in another tab can look into the open popup. */
+async function lookInto(context, extensionId) {
+  const inside = await context.newPage();
+  await inside.goto(`chrome-extension://${extensionId}/privacy.html`);
+  return () => inside.evaluate(() => {
+    const [popup] = chrome.extension.getViews({ type: 'popup' });
+    if (!popup?.document.querySelector('#text-input')) return null;
+    const count = (name) => popup.document.querySelector(`#${name}-count .count-value`).textContent;
+    return { text: popup.document.querySelector('#text-input').value, words: count('word'), paragraphs: count('para') };
+  });
+}
+
+async function allowTab(context, extensionId, page) {
+  const browser = await context.browser().newBrowserCDPSession();
+  const { targetInfos } = await browser.send('Target.getTargets', { filter: [{ type: 'tab' }] });
+  const { targetId } = targetInfos.find((target) => target.url === page.url());
+  await browser.send('Extensions.triggerAction', { id: extensionId, targetId });
+}
+
+const selectAll = (page) => page.evaluate(() => getSelection().selectAllChildren(document.body));
+
+test('shows the numbers of the selected text, not of the text saved before', async ({ context, worker, extensionId, site }) => {
+  await worker.evaluate(() => chrome.storage.local.set({ savedText: 'an old text with exactly eight words inside' }));
+  const page = await context.newPage();
+  await page.goto(site.url);
+  const popup = await lookInto(context, extensionId);
+  await page.bringToFront();
+  await selectAll(page);
+  await click(worker, { selectionText: 'First line of the page. Second line, with more words.' });
+  await expect.poll(popup).toMatchObject({ text: /First line/ });
+  await page.waitForTimeout(1200);
+  expect(await popup()).toMatchObject({ words: '10' });
+});
+
+test('keeps the line breaks of the page', async ({ context, worker, extensionId, site }) => {
+  const page = await context.newPage();
+  await page.goto(site.url);
+  const popup = await lookInto(context, extensionId);
+  await page.bringToFront();
+  await selectAll(page);
+  await allowTab(context, extensionId, page);
+  await click(worker, { selectionText: 'First line of the page. Second line, with more words.' });
+  await expect.poll(popup).toMatchObject({ text: /page\.\n+Second/, paragraphs: '2', words: '10' });
+});
+
+test('works on a page that lets no extension in', async ({ context, worker, extensionId }) => {
+  const page = await context.newPage();
+  await page.goto('chrome://version');
+  const popup = await lookInto(context, extensionId);
+  await page.bringToFront();
+  await click(worker, { selectionText: 'Three words here' });
+  await expect.poll(popup).toMatchObject({ text: 'Three words here', words: '3' });
+});
+
+test('puts the words of the selected text on the icon', async ({ context, worker, site }) => {
+  await worker.evaluate(() => chrome.storage.local.set({ savedText: 'old' }));
+  const page = await context.newPage();
+  await page.goto(site.url);
+  await selectAll(page);
+  await click(worker, { selectionText: 'First line of the page. Second line, with more words.' });
+  await expect.poll(() => worker.evaluate(() => chrome.action.getBadgeText({}))).toBe('10');
+});
+
+test('works in a tab that was open before the install', async ({ site }) => {
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    ignoreDefaultArgs: ['--disable-extensions'],
+    args: ['--enable-unsafe-extension-debugging'],
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await selectAll(page);
+    const browser = await context.browser().newBrowserCDPSession();
+    const started = context.waitForEvent('serviceworker');
+    const { id } = await browser.send('Extensions.loadUnpacked', { path: extensionDir });
+    const worker = await started;
+    const popup = await lookInto(context, id);
+    await page.bringToFront();
+    await click(worker, { selectionText: 'First line of the page. Second line, with more words.' });
+    await expect.poll(popup).toMatchObject({ words: '10' });
+  } finally {
+    await context.close();
+  }
+});
