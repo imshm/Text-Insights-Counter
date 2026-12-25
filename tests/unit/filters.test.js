@@ -27,3 +27,7 @@ test('line breaks stay, so the paragraphs stay', () => {
   assert.equal(filterText('One 1.\n\nTwo 2.', { numbers: true }), 'One.\n\nTwo.');
 });
 test('no filter, no change', () => assert.equal(filterText('  a  b ', {}), '  a  b '));
+test('marks that lost their word go with it', () => {
+  assert.equal(filterText('It is. This is it. He left!', { commonWords: true }), 'left!');
+  assert.equal(filterText('Wait... what is the plan? A to-do list.', { commonWords: true }), 'Wait... plan? to-do list.');
+});

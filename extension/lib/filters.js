@@ -1,11 +1,44 @@
-// The filters of version 1.1.0, moved out of popup.js without a change, so that tests can reach them.
+// Takes things out of a text: punctuation, numbers, common words. Line breaks stay where they are.
+import { COMMON_WORDS } from './counting.js';
 
-const stopWords = ['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'on', 'at', 'to', 'by', 'in', 'of', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'shall', 'should', 'may', 'might', 'must', 'can', 'could', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'this', 'that', 'these', 'those'];
+/** A common word with its short forms: do, don't, it's, I'm. Never a part of another word. */
+const COMMON = new RegExp(
+  String.raw`(?<![\p{L}\p{M}\p{N}]['’-]?)(?:won['’]t|(?:${COMMON_WORDS.join('|')})(?:n['’]t|['’](?:s|m|d|t|re|ve|ll))?)(?!['’-]?[\p{L}\p{M}\p{N}])`,
+  'giu',
+);
+const NUMBER = /\p{N}+(?:[.,:]\p{N}+)*/gu;
+const MARKS = /[\p{P}$^=`~+<>|]+/gu;
 
+/**
+ * @param {string} text
+ * @param {{ punctuation?: boolean, numbers?: boolean, commonWords?: boolean }} what
+ */
 export function filterText(text, { punctuation = false, numbers = false, commonWords = false }) {
-  if (punctuation) text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '');
-  if (numbers) text = text.replace(/\d+/g, '');
-  if (commonWords) text = text.replace(new RegExp('\\b(' + stopWords.join('|') + ')\\b', 'gi'), '');
-  if (punctuation || numbers || commonWords) text = text.replace(/\s+/g, ' ').trim();
-  return text;
+  if (!punctuation && !numbers && !commonWords) return text;
+  let result = text;
+  if (commonWords) result = result.replace(COMMON, '');
+  if (numbers) result = result.replace(NUMBER, '');
+  if (punctuation) result = result.replace(MARKS, withoutMarks);
+  return tidy(result);
+}
+
+/** Between two words a mark becomes a space. Only don't and 3.14 keep theirs, there it is part of the word. */
+function withoutMarks(/** @type {string} */ marks, /** @type {number} */ at, /** @type {string} */ whole) {
+  const before = whole.slice(Math.max(0, at - 2), at);
+  const after = whole.slice(at + marks.length, at + marks.length + 2);
+  if (/^['’]$/.test(marks) && /\p{L}$/u.test(before) && /^\p{L}/u.test(after)) return marks;
+  if (/^[.,:]$/.test(marks) && /\p{N}$/u.test(before) && /^\p{N}/u.test(after)) return marks;
+  return /[\p{L}\p{M}\p{N}]$/u.test(before) && /^[\p{L}\p{N}]/u.test(after) ? ' ' : '';
+}
+
+/** Closes the holes: double spaces, and commas and full stops that lost their word. */
+function tidy(/** @type {string} */ text) {
+  return text
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/(?<=[.,!?;:…।]) [.,!?;:…।]+(?=\s|$)/g, '')
+    .replace(/ (?=[.,!?;:…।]+(?:\s|$))/g, '')
+    .replace(/^ ?[.,!?;:…।]+(?: |$)/gm, '')
+    .replace(/ ?\n ?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }

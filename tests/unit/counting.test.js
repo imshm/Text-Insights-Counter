@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { characterFrequency, countSyllables, countText, findHtml, readability } from '../../extension/lib/counting.js';
+import {
+  characterFrequency, countSyllables, countText, findHtml, readability, readingSeconds, topWords, wordFrequency,
+} from '../../extension/lib/counting.js';
+import { filterText } from '../../extension/lib/filters.js';
 
 /** One test per row: [text, expected number]. */
 function table(name, rows) {
@@ -68,6 +71,7 @@ table('sentences', [
   ['Really?! Yes!!!', 2],
   ['Dr. Smith came home.', 1],
   ['Mr. and Mrs. Brown met Prof. Lee.', 1],
+  ['Mt. Everest is high.', 1],
   ['J. K. Rowling wrote it.', 1],
   ['George W. Bush spoke.', 1],
   ['So do I. Then we left.', 2],
@@ -115,7 +119,7 @@ describe('syllables', () => {
   const words = {
     the: 1, make: 1, whole: 1, smile: 1, queue: 1, jumped: 1, boxes: 2, table: 2, people: 2, wanted: 2, houses: 2,
     agree: 2, being: 2, quiet: 2, happy: 2, water: 2, idea: 3, area: 3, radio: 3, video: 3, beautiful: 3, created: 3,
-    animal: 3, employee: 3, reading: 2, sentence: 2, paragraph: 3, information: 4, university: 5,
+    animal: 3, employee: 3, played: 1, eyes: 1, something: 2, every: 2, business: 2, changes: 2, reading: 2, sentence: 2, paragraph: 3, information: 4, university: 5,
   };
   for (const [word, expected] of Object.entries(words)) {
     test(`${word} has ${expected}`, () => assert.equal(countSyllables(word), expected));
@@ -159,4 +163,55 @@ describe('finding HTML', () => {
     assert.equal(findHtml('<code class="js">a</code>').codeBlocks, 1);
     assert.equal(findHtml('<pre><code>a</code></pre>').codeBlocks, 1);
   });
+});
+
+describe('top words', () => {
+  const words = (text) => topWords(text).map(({ item, count }) => `${item} ${count}`);
+  test('the most used first, big and small letters together', () => assert.deepEqual(words('Cat, dog. cat! "Dog" (cat) bird'), ['cat 3', 'dog 2', 'bird 1']));
+  test('without the and and, and without their short forms', () => assert.deepEqual(words("The cat and the dog. It's a cat, isn't it? I don’t know."), ['cat 2', 'dog 1', 'know 1']));
+  test('numbers alone are not words that say something', () => assert.deepEqual(words('2024 was 100 good'), ['good 1']));
+  test('Hindi words stay whole', () => assert.deepEqual(words('किताब, किताब।'), ['किताब 2']));
+});
+
+test('reading time', () => {
+  assert.equal(readingSeconds(300, 200), 90);
+  assert.equal(readingSeconds(0, 200), 0);
+  assert.equal(readingSeconds(1, 200), 1);
+});
+
+describe('the quick way and the exact way agree', () => {
+  const exact = new Intl.Segmenter('en', { granularity: 'grapheme' });
+  test('for characters of every kind next to each other', () => {
+    const pool = ['a', 'é', ' ', '\n', '’', '“', '—', '…', '€', '™', '©', '\u00ad', '\u0301', '\u200d', '\ufe0f', '👍', '🇮', '🇳', 'क', 'ि', '한', '1', '\u20e3', '\t'];
+    let seed = 7;
+    const next = () => { seed = (seed * 16807) % 2147483647; return seed; };
+    for (let round = 0; round < 3000; round += 1) {
+      const text = Array.from({ length: 1 + (next() % 8) }, () => pool[next() % pool.length]).join('');
+      assert.equal(countText(text).characters, [...exact.segment(text)].length, JSON.stringify(text));
+    }
+  });
+});
+
+describe('strange texts of 1 MB do not hang', () => {
+  const size = 1024 * 1024;
+  const fill = (piece) => piece.repeat(Math.ceil(size / piece.length)).slice(0, size);
+  const texts = {
+    'only dashes': fill('-'), 'only full stops': fill('.'), 'full stops with spaces': fill('. '), 'only line breaks': fill('\n'), 'only spaces': fill(' '),
+    'one endless word': fill('a'), 'a letter, then marks': `a${fill('!')}b`, 'open tags': fill('<a '), 'open code': fill('<pre><code>'), 'fences': fill('``` '),
+    'open quotes': fill('"a. '), 'apostrophes': fill("it'"), 'short forms': fill('e.g. '), 'emoji': fill('👩‍👩‍👧 '), 'Chinese': fill('今天天气很好。'), 'commas without words': fill(' , '),
+  };
+  for (const [name, text] of Object.entries(texts)) {
+    test(name, () => {
+      const start = performance.now();
+      const counts = countText(text);
+      const words = wordFrequency(text);
+      readability(text, words, counts.sentences);
+      topWords(text, words);
+      characterFrequency(text);
+      findHtml(text);
+      filterText(text, { punctuation: true, numbers: true, commonWords: true });
+      const ms = performance.now() - start;
+      assert.ok(ms < 3000, `took ${Math.round(ms)} ms`);
+    });
+  }
 });
