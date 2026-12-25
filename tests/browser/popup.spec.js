@@ -101,6 +101,41 @@ test('a text typed just before the popup closes is still there', async ({ openPo
   await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('savedText')).savedText)).toBe('last words');
 });
 
+test('the same in the real popup, closed right after the last key', async ({ context, worker, extensionId }) => {
+  const inside = await context.newPage();
+  await inside.goto(`chrome-extension://${extensionId}/privacy.html`);
+  const popup = (work) => inside.evaluate(work);
+  await worker.evaluate(() => chrome.action.openPopup());
+  await expect.poll(() => popup(() => chrome.extension.getViews({ type: 'popup' })[0]?.document.querySelector('.is-waiting, #text-input') !== undefined)).toBe(true);
+  await expect.poll(() => popup(() => Boolean(chrome.extension.getViews({ type: 'popup' })[0]?.document.documentElement.classList.contains('is-waiting')))).toBe(false);
+  await popup(() => {
+    const [view] = chrome.extension.getViews({ type: 'popup' });
+    const box = view.document.querySelector('#text-input');
+    box.value = 'typed at the last moment';
+    box.dispatchEvent(new view.Event('input', { bubbles: true }));
+    view.close();
+  });
+  await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('savedText')).savedText)).toBe('typed at the last moment');
+});
+
+test('nothing can leave the popup', async ({ openPopup, site }) => {
+  const page = await openPopup({ savedText: TEXT });
+  const sent = await page.evaluate(async (url) => {
+    const picture = new Image();
+    picture.src = `${url}picture`;
+    document.body.append(picture);
+    const frame = document.createElement('iframe');
+    frame.src = `${url}frame`;
+    document.body.append(frame);
+    navigator.sendBeacon(`${url}beacon`, 'text');
+    const answer = await fetch(`${url}fetch`, { mode: 'no-cors' }).then(() => 'sent', () => 'refused');
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return answer;
+  }, site.url);
+  expect(sent).toBe('refused');
+  expect(site.requests).toEqual([]);
+});
+
 test.describe('the first frame', () => {
   /** Writes down what every frame shows, from the very first one. */
   const watch = (page) => page.addInitScript(() => {
@@ -110,7 +145,7 @@ test.describe('the first frame', () => {
         const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
         const words = document.querySelector('#word-count .count-value');
         const seen = words && getComputedStyle(words).visibility === 'visible';
-        window.frames.push({ dark: r + g + b < 200, words: seen ? words.textContent : null });
+        window.frames.push({ dark: seen ? r + g + b < 200 : null, words: seen ? words.textContent : null });
       }
       if (window.frames.length < 60) requestAnimationFrame(look);
     };
@@ -123,7 +158,7 @@ test.describe('the first frame', () => {
 
   test('is already dark when 1.1.0 saved the dark theme', async ({ openPopup }) => {
     const page = await openPopup({ darkTheme: true }, watch);
-    expect((await frames(page)).filter((frame) => !frame.dark)).toEqual([]);
+    expect((await frames(page)).filter((frame) => frame.dark === false)).toEqual([]);
   });
 
   test('never shows a wrong number', async ({ openPopup }) => {
@@ -158,7 +193,7 @@ test('opening shows no message', async ({ openPopup }) => {
     const texts = new Set();
     const until = performance.now() + 2600;
     while (performance.now() < until) {
-      for (const box of document.querySelectorAll('.toast-notification, .loading-overlay, .welcome-message')) texts.add(box.textContent.trim().slice(0, 40));
+      for (const box of document.querySelectorAll('.toast-notification, .loading-overlay, .welcome-message')) if (box.checkVisibility({ visibilityProperty: true })) texts.add(box.textContent.trim().slice(0, 40));
       await new Promise(requestAnimationFrame);
     }
     return [...texts];

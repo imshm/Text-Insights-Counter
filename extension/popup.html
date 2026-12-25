@@ -1,310 +1,195 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en" class="is-waiting">
 <head>
+  <meta charset="utf-8">
   <title>Text Insights Counter</title>
+  <script src="startup.js"></script>
+  <link rel="stylesheet" href="look.css">
   <link rel="stylesheet" href="popup.css">
-  <link rel="stylesheet" href="icons/fontawesome/css/all.min.css">
+  <script type="module" src="popup.js"></script>
 </head>
-<body class="light-theme" data-theme="light">
-  <div class="container">
-    <div class="header">
-      <h1><i class="fas fa-text-height"></i> Text Insights</h1>
-    </div>
-    
-    <div class="controls">
-      <div class="pro-toggle">
-        <span class="pro-label">PRO</span>
-        <label class="switch">
-          <input type="checkbox" id="pro-toggle" checked="false">
-          <span class="slider round pro-slider"></span>
-        </label>
+<body>
+  <svg hidden>
+    <symbol id="i-copy" viewBox="0 0 16 16"><path d="M1 2h9v1H1zM1 3h1v1H1zM9 3h1v1H9zM1 4h1v1H1zM9 4h1v1H9zM1 5h1v1H1zM5 5h9v1H5zM1 6h1v1H1zM5 6h1v1H5zM13 6h1v1H13zM1 7h1v1H1zM5 7h1v1H5zM7 7h5v1H7zM13 7h1v1H13zM1 8h1v1H1zM5 8h1v1H5zM13 8h1v1H13zM1 9h1v1H1zM5 9h1v1H5zM7 9h5v1H7zM13 9h1v1H13zM1 10h5v1H1zM13 10h1v1H13zM5 11h1v1H5zM7 11h3v1H7zM13 11h1v1H13zM5 12h1v1H5zM13 12h1v1H13zM5 13h9v1H5z"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 16 16"><path d="M6 2h4v1H6zM5 3h1v1H5zM10 3h1v1H10zM1 4h14v1H1zM2 6h12v1H2zM2 7h1v1H2zM5 7h1v1H5zM8 7h1v1H8zM11 7h1v1H11zM13 7h1v1H13zM2 8h1v1H2zM5 8h1v1H5zM8 8h1v1H8zM11 8h1v1H11zM13 8h1v1H13zM2 9h1v1H2zM5 9h1v1H5zM8 9h1v1H8zM11 9h1v1H11zM13 9h1v1H13zM2 10h1v1H2zM5 10h1v1H5zM8 10h1v1H8zM11 10h1v1H11zM13 10h1v1H13zM2 11h1v1H2zM5 11h1v1H5zM8 11h1v1H8zM11 11h1v1H11zM13 11h1v1H13zM2 12h1v1H2zM5 12h1v1H5zM8 12h1v1H8zM11 12h1v1H11zM13 12h1v1H13zM2 13h1v1H2zM13 13h1v1H13zM2 14h12v1H2z"/></symbol>
+    <symbol id="i-light" viewBox="0 0 16 16"><path d="M7 0h2v1H7zM7 1h2v1H7zM2 2h2v1H2zM12 2h2v1H12zM2 3h2v1H2zM12 3h2v1H12zM5 4h6v1H5zM4 5h8v1H4zM4 6h8v1H4zM0 7h2v1H0zM4 7h8v1H4zM14 7h2v1H14zM0 8h2v1H0zM4 8h8v1H4zM14 8h2v1H14zM4 9h8v1H4zM4 10h8v1H4zM5 11h6v1H5zM2 12h2v1H2zM12 12h2v1H12zM2 13h2v1H2zM12 13h2v1H12zM7 14h2v1H7zM7 15h2v1H7z"/></symbol>
+    <symbol id="i-dark" viewBox="0 0 16 16"><path d="M5 1h5v1H5zM3 2h5v1H3zM2 3h5v1H2zM2 4h4v1H2zM1 5h5v1H1zM1 6h5v1H1zM1 7h5v1H1zM1 8h6v1H1zM1 9h7v1H1zM13 9h1v1H13zM2 10h12v1H2zM2 11h12v1H2zM3 12h10v1H3zM5 13h6v1H5z"/></symbol>
+    <symbol id="i-system" viewBox="0 0 16 16"><path d="M5 1h6v1H5zM3 2h2v1H3zM7 2h5v1H7zM2 3h1v1H2zM7 3h6v1H7zM2 4h1v1H2zM7 4h6v1H7zM1 5h1v1H1zM7 5h7v1H7zM1 6h1v1H1zM7 6h7v1H7zM1 7h1v1H1zM7 7h7v1H7zM1 8h1v1H1zM7 8h7v1H7zM1 9h1v1H1zM7 9h7v1H7zM2 10h1v1H2zM7 10h6v1H7zM2 11h1v1H2zM7 11h6v1H7zM3 12h2v1H3zM7 12h5v1H7zM5 13h6v1H5z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 16 16"><path d="M1 2h11v1H1zM1 3h1v1H1zM4 3h5v1H4zM11 3h2v1H11zM1 4h1v1H1zM4 4h5v1H4zM12 4h2v1H12zM1 5h1v1H1zM4 5h5v1H4zM13 5h1v1H13zM1 6h1v1H1zM13 6h1v1H13zM1 7h1v1H1zM13 7h1v1H13zM1 8h1v1H1zM3 8h9v1H3zM13 8h1v1H13zM1 9h1v1H1zM3 9h1v1H3zM11 9h1v1H11zM13 9h1v1H13zM1 10h1v1H1zM3 10h1v1H3zM5 10h5v1H5zM11 10h1v1H11zM13 10h1v1H13zM1 11h1v1H1zM3 11h1v1H3zM11 11h1v1H11zM13 11h1v1H13zM1 12h1v1H1zM3 12h1v1H3zM5 12h5v1H5zM11 12h1v1H11zM13 12h1v1H13zM1 13h13v1H1z"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 16 16"><path d="M1 1h6v1H1zM9 1h6v1H9zM1 2h1v1H1zM6 2h1v1H6zM9 2h1v1H9zM14 2h1v1H14zM1 3h1v1H1zM3 3h2v1H3zM6 3h1v1H6zM9 3h1v1H9zM11 3h2v1H11zM14 3h1v1H14zM1 4h1v1H1zM6 4h1v1H6zM9 4h1v1H9zM14 4h1v1H14zM1 5h1v1H1zM3 5h2v1H3zM6 5h1v1H6zM9 5h1v1H9zM11 5h2v1H11zM14 5h1v1H14zM1 6h1v1H1zM6 6h1v1H6zM9 6h1v1H9zM14 6h1v1H14zM1 7h1v1H1zM3 7h2v1H3zM6 7h1v1H6zM9 7h1v1H9zM14 7h1v1H14zM1 8h1v1H1zM6 8h1v1H6zM9 8h1v1H9zM14 8h1v1H14zM1 9h1v1H1zM6 9h1v1H6zM9 9h1v1H9zM14 9h1v1H14zM1 10h6v1H1zM9 10h6v1H9zM3 12h2v1H3zM11 12h2v1H11zM1 13h6v1H1zM9 13h6v1H9z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 2h2v1H5zM4 3h2v1H4zM3 4h10v1H3zM2 5h12v1H2zM3 6h2v1H3zM11 6h4v1H11zM4 7h2v1H4zM13 7h2v1H13zM5 8h2v1H5zM13 8h2v1H13zM13 9h2v1H13zM12 10h3v1H12zM4 11h10v1H4zM4 12h9v1H4z"/></symbol>
+    <symbol id="i-use" viewBox="0 0 16 16"><path d="M7 1h2v1H7zM6 2h4v1H6zM5 3h6v1H5zM4 4h8v1H4zM3 5h2v1H3zM7 5h2v1H7zM11 5h2v1H11zM7 6h2v1H7zM7 7h2v1H7zM7 8h2v1H7zM2 10h2v1H2zM12 10h2v1H12zM2 11h2v1H2zM12 11h2v1H12zM2 12h12v1H2zM2 13h12v1H2z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M2 2h2v1H2zM12 2h2v1H12zM2 3h3v1H2zM11 3h3v1H11zM3 4h3v1H3zM10 4h3v1H10zM4 5h3v1H4zM9 5h3v1H9zM5 6h6v1H5zM6 7h4v1H6zM6 8h4v1H6zM5 9h6v1H5zM4 10h3v1H4zM9 10h3v1H9zM3 11h3v1H3zM10 11h3v1H10zM2 12h3v1H2zM11 12h3v1H11zM2 13h2v1H2zM12 13h2v1H12z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 16 16"><path d="M7 1h2v1H7zM7 2h2v1H7zM6 3h4v1H6zM6 4h4v1H6zM1 5h14v1H1zM2 6h12v1H2zM3 7h10v1H3zM4 8h8v1H4zM4 9h8v1H4zM3 10h10v1H3zM3 11h4v1H3zM9 11h4v1H9zM2 12h3v1H2zM11 12h3v1H11zM2 13h1v1H2zM13 13h1v1H13z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><path d="M5 2h6v1H5zM4 3h2v1H4zM10 3h2v1H10zM4 4h1v1H4zM11 4h1v1H11zM4 5h1v1H4zM11 5h1v1H11zM2 6h12v1H2zM2 7h12v1H2zM2 8h5v1H2zM9 8h5v1H9zM2 9h5v1H2zM9 9h5v1H9zM2 10h6v1H2zM9 10h5v1H9zM2 11h12v1H2zM2 12h12v1H2z"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 16 16"><path d="M1 2h14v1H1zM1 3h14v1H1zM2 4h12v1H2zM3 5h10v1H3zM4 6h8v1H4zM5 7h6v1H5zM6 8h4v1H6zM6 9h4v1H6zM6 10h4v1H6zM6 11h4v1H6zM6 12h3v1H6zM6 13h2v1H6z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 16 16"><path d="M7 2h2v1H7zM6 3h4v1H6zM5 4h6v1H5zM4 5h8v1H4zM3 6h10v1H3zM2 7h12v1H2zM1 8h14v1H1zM3 9h10v1H3zM3 10h4v1H3zM9 10h4v1H9zM3 11h4v1H3zM9 11h4v1H9zM3 12h4v1H3zM9 12h4v1H9zM3 13h4v1H3zM9 13h4v1H9z"/></symbol>
+  </svg>
+
+  <header class="top">
+    <h1 class="name"><img src="icons/icon48.png" width="24" height="24" alt="">Text Insights</h1>
+    <fieldset class="theme">
+      <legend class="unseen">Theme</legend>
+        <label title="Light"><input type="radio" name="theme" value="light"><span class="unseen">Light</span><svg class="icon" aria-hidden="true"><use href="#i-light"/></svg></label>
+        <label title="Dark"><input type="radio" name="theme" value="dark"><span class="unseen">Dark</span><svg class="icon" aria-hidden="true"><use href="#i-dark"/></svg></label>
+        <label title="Like my system"><input type="radio" name="theme" value="system"><span class="unseen">Like my system</span><svg class="icon" aria-hidden="true"><use href="#i-system"/></svg></label>
+    </fieldset>
+  </header>
+
+  <main class="sheet">
+    <section class="numbers" aria-label="The numbers">
+      <div class="numbers-main">
+        <button type="button" class="count" id="word-count" data-count="words" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">Words</span>
+        </button>
+        <button type="button" class="count" id="char-count" data-count="characters" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">Characters</span>
+        </button>
       </div>
-      <div class="theme-switch">
-        <i class="fas fa-moon"></i>
-        <label class="switch">
-          <input type="checkbox" id="theme-toggle">
-          <span class="slider round"></span>
-        </label>
-        <i class="fas fa-sun"></i>
+      <div class="numbers-more">
+        <button type="button" class="count" id="char-nospace-count" data-count="charactersNoSpaces" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">No spaces</span>
+        </button>
+        <button type="button" class="count" id="sentence-count" data-count="sentences" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">Sentences</span>
+        </button>
+        <button type="button" class="count" id="para-count" data-count="paragraphs" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">Paragraphs</span>
+        </button>
+        <button type="button" class="count" id="whitespace-count" data-count="whitespace" title="Copy this number">
+          <span class="count-value">0</span>
+          <span class="count-name">Whitespace</span>
+        </button>
+      </div>
+      <p id="numbers-note" class="numbers-note" hidden>Without the HTML</p>
+    </section>
+
+    <div class="write">
+      <label class="unseen" for="text-input">Your text</label>
+      <textarea id="text-input" spellcheck="false" placeholder="Type or paste your text here.&#10;&#10;Or select text on any page, right-click it and choose “Count selected text”."></textarea>
+      <div class="buttons">
+        <button type="button" class="button is-hot" id="copy-btn"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy all numbers</button>
+        <button type="button" class="button" id="clear-btn"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg>Clear</button>
       </div>
     </div>
 
-    <div class="welcome-message">
-      <h2>Welcome to Text Insights! <span class="wave">👋</span></h2>
-      <p>Paste text below or right-click on any webpage to count selected text.</p>
+    <div class="pro-head">
+      <label class="pro-switch">
+        <span class="pro-name">PRO tools</span>
+        <span class="pro-free">all free</span>
+        <input type="checkbox" role="switch" id="pro-toggle" aria-describedby="pro-about">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <p id="pro-about" class="pro-about">Reading time, readability, top words, filters and saved texts.</p>
     </div>
 
-    <div class="text-input">
-      <textarea id="text-input" placeholder="Paste your text here..."></textarea>
-    </div>
+    <div id="pro" class="pro" hidden>
+      <section>
+        <div class="line">
+          <h2>Reading time</h2>
+          <output class="reading-time-value" id="reading-time">0 min 0 sec</output>
+        </div>
+        <fieldset class="choices">
+          <legend class="unseen">Reading speed in words a minute</legend>
+          <label><input type="radio" name="reading-speed" id="slow-reader" value="150"><span>Slow <b>150</b></span></label>
+          <label><input type="radio" name="reading-speed" id="average-reader" value="200" checked><span>Average <b>200</b></span></label>
+          <label><input type="radio" name="reading-speed" id="fast-reader" value="300"><span>Fast <b>300</b></span></label>
+        </fieldset>
+        <p class="hint">Words a minute</p>
+      </section>
 
-    <div class="count-results">
-      <div class="count-item" id="char-count">
-        <div class="icon-container">
-          <i class="fas fa-font"></i>
+      <section>
+        <h2>Readability</h2>
+        <p id="readability-none" class="hint" hidden></p>
+        <div id="readability">
+          <div class="gauges">
+            <div class="gauge">
+              <p class="label">Reading ease</p>
+              <p><b id="flesch-score"></b> <span class="hint">of 100</span></p>
+              <div class="bar"><i id="flesch-gauge"></i></div>
+              <p id="flesch-desc"></p>
+            </div>
+            <div class="gauge">
+              <p class="label">School grade</p>
+              <p><b id="grade-level"></b></p>
+              <div class="bar"><i id="grade-gauge"></i></div>
+              <p id="grade-desc"></p>
+            </div>
+          </div>
+          <dl class="facts">
+            <div><dt>Letters in a word</dt><dd id="avg-word-length"></dd></div>
+            <div><dt>Words in a sentence</dt><dd id="avg-sentence-length"></dd></div>
+            <div><dt>Words with 3 or more syllables</dt><dd id="complex-words"></dd></div>
+          </dl>
+          <p class="hint">Flesch and Flesch-Kincaid, made for English texts.</p>
         </div>
-        <div class="count-details">
-          <h3>Characters</h3>
-          <div class="count-value">0</div>
-        </div>
-      </div>
-      
-      <div class="count-item" id="word-count">
-        <div class="icon-container">
-          <i class="fas fa-file-word"></i>
-        </div>
-        <div class="count-details">
-          <h3>Words</h3>
-          <div class="count-value">0</div>
-        </div>
-      </div>
-      
-      <div class="count-item" id="sentence-count">
-        <div class="icon-container">
-          <i class="fas fa-align-left"></i>
-        </div>
-        <div class="count-details">
-          <h3>Sentences</h3>
-          <div class="count-value">0</div>
-        </div>
-      </div>
-      
-      <div class="count-item" id="whitespace-count">
-        <div class="icon-container">
-          <i class="fas fa-square"></i>
-        </div>
-        <div class="count-details">
-          <h3>Whitespace</h3>
-          <div class="count-value">0</div>
-        </div>
-      </div>
-      
-      <div class="count-item" id="para-count">
-        <div class="icon-container">
-          <i class="fas fa-paragraph"></i>
-        </div>
-        <div class="count-details">
-          <h3>Paragraphs</h3>
-          <div class="count-value">0</div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="pro-features" id="pro-features">
-      <h3><i class="fas fa-crown"></i> PRO Features</h3>
-      <div class="pro-feature-item available">
-        <i class="fas fa-clock"></i>
-        <span>Reading Time Estimate</span>
-      </div>
-      <div class="pro-feature-item available">
-        <i class="fas fa-chart-bar"></i>
-        <span>Text Statistics & Readability</span>
-      </div>
-      <div class="pro-feature-item available">
-        <i class="fas fa-history"></i>
-        <span>History & Comparison</span>
-      </div>
-      <div class="pro-feature-item available">
-        <i class="fas fa-filter"></i>
-        <span>Advanced Filtering Options</span>
-      </div>
-      <div class="pro-feature-item available">
-        <i class="fas fa-chart-pie"></i>
-        <span>Character Frequency Analysis</span>
-      </div>
-      <div class="pro-feature-item available">
-        <i class="fas fa-code"></i>
-        <span>HTML Code Detection/Exclusion</span>
-      </div>
-    </div>
+      </section>
 
-    <div class="reading-time-container pro-only">
-      <h3><i class="fas fa-book-reader"></i> Reading Time</h3>
-      <div class="reading-speeds">
-        <div class="reading-speed-option">
-          <input type="radio" id="slow-reader" name="reading-speed" value="150">
-          <label for="slow-reader">
-            <div class="speed-name">Slow</div>
-            <div class="speed-value">150 wpm</div>
-          </label>
-        </div>
-        <div class="reading-speed-option">
-          <input type="radio" id="average-reader" name="reading-speed" value="200" checked>
-          <label for="average-reader">
-            <div class="speed-name">Average</div>
-            <div class="speed-value">200 wpm</div>
-          </label>
-        </div>
-        <div class="reading-speed-option">
-          <input type="radio" id="fast-reader" name="reading-speed" value="300">
-          <label for="fast-reader">
-            <div class="speed-name">Fast</div>
-            <div class="speed-value">300 wpm</div>
-          </label>
-        </div>
-      </div>
-      <div class="reading-time-result">
-        <div class="reading-time-value">0 min 0 sec</div>
-        <div class="reading-time-visual">
-          <i class="fas fa-hourglass-start"></i>
-          <div class="time-bar">
-            <div class="time-bar-fill"></div>
-          </div>
-          <i class="fas fa-hourglass-end"></i>
-        </div>
-      </div>
-    </div>
+      <section>
+        <h2>Used most</h2>
+        <fieldset class="choices">
+          <legend class="unseen">What to show</legend>
+          <label class="frequency-tab" data-tab="words"><input type="radio" name="frequency" value="words" checked><span>Words</span></label>
+          <label class="frequency-tab" data-tab="letters"><input type="radio" name="frequency" value="letters"><span>Letters</span></label>
+          <label class="frequency-tab" data-tab="punctuation"><input type="radio" name="frequency" value="punctuation"><span>Marks</span></label>
+          <label class="frequency-tab" data-tab="symbols"><input type="radio" name="frequency" value="symbols"><span>Other</span></label>
+        </fieldset>
+        <ol class="top-characters" id="frequency"></ol>
+        <p class="hint" id="frequency-about"></p>
+      </section>
 
-    <div class="readability-container pro-only">
-      <h3><i class="fas fa-chart-line"></i> Readability Analysis</h3>
-      <div class="readability-metrics">
-        <div class="readability-metric">
-          <div class="metric-name">Flesch Reading Ease</div>
-          <div class="metric-value" id="flesch-score">-</div>
-          <div class="metric-gauge">
-            <div class="gauge-fill" id="flesch-gauge"></div>
-          </div>
-          <div class="metric-description" id="flesch-desc">-</div>
+      <section>
+        <h2>Clean up the text</h2>
+        <div class="chips">
+          <label><input type="checkbox" id="filter-punctuation"><span>Punctuation</span></label>
+          <label><input type="checkbox" id="filter-numbers"><span>Numbers</span></label>
+          <label><input type="checkbox" id="filter-stopwords"><span>Common words</span></label>
         </div>
-        <div class="readability-metric">
-          <div class="metric-name">Grade Level</div>
-          <div class="metric-value" id="grade-level">-</div>
-          <div class="metric-gauge">
-            <div class="gauge-fill" id="grade-gauge"></div>
-          </div>
-          <div class="metric-description" id="grade-desc">-</div>
+        <div class="buttons">
+          <button type="button" class="button" id="apply-filters-btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>Take them out</button>
+          <button type="button" class="button" id="reset-filters-btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
         </div>
-      </div>
-      
-      <div class="word-stats">
-        <div class="word-stat">
-          <i class="fas fa-ruler"></i>
-          <div class="stat-info">
-            <div class="stat-label">Avg. Word Length</div>
-            <div class="stat-value" id="avg-word-length">-</div>
-          </div>
+        <div class="html">
+          <p class="line"><span class="label">HTML in the text</span> <span><b id="html-tags-count">0</b> tags, <b id="code-blocks-count">0</b> code blocks</span></p>
+          <label class="check"><input type="checkbox" id="exclude-html"><span>Leave the HTML out of all numbers</span></label>
+          <button type="button" class="button" id="extract-text-btn"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>Take the HTML out of the text</button>
         </div>
-        <div class="word-stat">
-          <i class="fas fa-align-left"></i>
-          <div class="stat-info">
-            <div class="stat-label">Avg. Sentence Length</div>
-            <div class="stat-value" id="avg-sentence-length">-</div>
-          </div>
+      </section>
+
+      <section>
+        <h2>Saved texts</h2>
+        <ul class="history" id="history-list"></ul>
+        <p class="hint" id="history-about"></p>
+        <div class="buttons">
+          <button type="button" class="button" id="save-text-btn"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>Save this text</button>
+          <button type="button" class="button" id="compare-btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg>Compare two</button>
         </div>
-        <div class="word-stat">
-          <i class="fas fa-percentage"></i>
-          <div class="stat-info">
-            <div class="stat-label">Complex Words</div>
-            <div class="stat-value" id="complex-words">-</div>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
-    
-    <!-- Character Frequency Analysis -->
-    <div class="char-frequency-container pro-only">
-      <h3><i class="fas fa-chart-pie"></i> Character Frequency</h3>
-      <div class="frequency-tabs">
-        <button class="frequency-tab active" data-tab="letters">Letters</button>
-        <button class="frequency-tab" data-tab="punctuation">Punctuation</button>
-        <button class="frequency-tab" data-tab="symbols">Symbols</button>
-      </div>
-      <div class="frequency-chart" id="frequency-chart">
-        <!-- Bars will be generated here -->
-      </div>
-      <div class="top-characters">
-        <div class="top-character">
-          <div class="character-info">
-            <div class="character">-</div>
-            <div class="character-count">0</div>
-          </div>
-          <div class="character-bar">
-            <div class="character-bar-fill"></div>
-          </div>
-        </div>
-      </div>
+  </main>
+
+  <footer class="foot">
+    <a id="rate-link" href="https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Rate it</a>
+    <a href="privacy.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Privacy</a>
+    <a href="https://textinsights.imshyam.in" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Website</a>
+  </footer>
+
+  <div class="toast-notification" role="status"><span></span><button type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button></div>
+
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="line">
+      <h2 id="comparison-title">Two texts</h2>
+      <button type="button" class="button is-small" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
-    
-    <!-- HTML Detection -->
-    <div class="html-detection-container pro-only">
-      <h3><i class="fas fa-code"></i> HTML Detection</h3>
-      <div class="html-stats">
-        <div class="html-stat">
-          <i class="fas fa-tag"></i>
-          <div class="stat-info">
-            <div class="stat-label">HTML Tags</div>
-            <div class="stat-value" id="html-tags-count">0</div>
-          </div>
-        </div>
-        <div class="html-stat">
-          <i class="fas fa-code"></i>
-          <div class="stat-info">
-            <div class="stat-label">Code Blocks</div>
-            <div class="stat-value" id="code-blocks-count">0</div>
-          </div>
-        </div>
-      </div>
-      <div class="html-exclude-option">
-        <label class="exclude-html">
-          <input type="checkbox" id="exclude-html"> 
-          <span>Exclude HTML from counts</span>
-        </label>
-      </div>
-      <div class="html-actions">
-        <button id="extract-text-btn"><i class="fas fa-filter"></i> Extract Plain Text</button>
-      </div>
-    </div>
-    
-    <!-- Text History -->
-    <div class="history-container pro-only">
-      <h3><i class="fas fa-history"></i> Text History</h3>
-      <div class="history-list" id="history-list">
-        <!-- History items will be added here -->
-        <div class="empty-history">No saved entries yet</div>
-      </div>
-      <div class="history-actions">
-        <button id="save-text-btn"><i class="fas fa-save"></i> Save Current Text</button>
-        <button id="compare-btn" disabled><i class="fas fa-columns"></i> Compare Selected</button>
-      </div>
-    </div>
-    
-    <!-- Advanced Filtering -->
-    <div class="filtering-container pro-only">
-      <h3><i class="fas fa-filter"></i> Text Filtering</h3>
-      <div class="filter-options">
-        <div class="filter-option">
-          <input type="checkbox" id="filter-punctuation">
-          <label for="filter-punctuation">Remove punctuation</label>
-        </div>
-        <div class="filter-option">
-          <input type="checkbox" id="filter-numbers">
-          <label for="filter-numbers">Remove numbers</label>
-        </div>
-        <div class="filter-option">
-          <input type="checkbox" id="filter-stopwords">
-          <label for="filter-stopwords">Remove common words</label>
-        </div>
-      </div>
-      <div class="filter-actions">
-        <button id="apply-filters-btn"><i class="fas fa-magic"></i> Apply Filters</button>
-        <button id="reset-filters-btn"><i class="fas fa-undo"></i> Reset</button>
-      </div>
-    </div>
-    
-    <div class="buttons">
-      <button id="copy-btn"><i class="fas fa-copy"></i> Copy Stats</button>
-      <button id="clear-btn"><i class="fas fa-trash"></i> Clear</button>
-    </div>
-    
-    <div class="footer">
-      <a href="https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews" id="rate-link" target="_blank">
-        <i class="fas fa-star"></i> Rate this extension
-      </a>
-      <a href="privacy.html" target="_blank">
-        <i class="fas fa-shield-alt"></i> Privacy Policy
-      </a>
-    </div>
-  </div>
-  <script src="popup.js"></script>
+    <table>
+      <thead><tr><td></td><th scope="col" id="comparison-first"></th><th scope="col" id="comparison-second"></th><th scope="col">Change</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,93 @@
+/* The common look of imshyam.in: cream paper, dark ink lines, hard shadows, a few loud colours.
+   Used by the popup and by the privacy page. */
+
+@font-face { font-family: "Figtree"; font-weight: 400 800; font-display: block; src: url("fonts/figtree.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 800; font-display: block; src: url("fonts/jetbrains-mono.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: block; src: url("fonts/pixelify-sans.woff2") format("woff2"); }
+@font-face { font-family: "Silkscreen"; font-weight: 400; font-display: block; src: url("fonts/silkscreen.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: block; src: url("fonts/caveat.woff2") format("woff2"); }
+/* Pixelify Sans draws digits, C and Z so that 22 reads as 88 and C as 0. Here they come from Silkscreen. */
+@font-face { font-family: "Pixel Digits"; font-weight: 400; font-display: block; src: url("fonts/silkscreen.woff2") format("woff2"); unicode-range: U+30-39, U+43, U+5A; }
+
+:root {
+  --font-pix: "Pixel Digits", "Pixelify Sans", ui-monospace, monospace;
+  --font-px: "Silkscreen", ui-monospace, monospace;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", cursive;
+
+  --coral: #ea5f4b;
+  --mustard: #f4b731;
+  --teal: #4db6ae;
+  --mint: #97dfd0;
+  --on-loud: #1b2040; /* letters on mustard and mint */
+
+  color-scheme: light;
+  --ink: #1b2040;
+  --soft: #535877;
+  --line: #1b2040;
+  --shade: #1b2040;
+  --mat: #236a74;
+  --mat-line: #ffffff1a;
+  --mat-fine: #ffffff0d;
+  --on-mat: #fff9ec;
+  --sheet: #fff9ec;
+  --box: #fff;
+  --band: #242b55;
+  --label: #b93623;
+  --dots: #b9ad92;
+  --rail: #eadfc6;
+  --more: #0f6d63;
+  --focus: #5a46c4;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f7ecd6;
+  --soft: #b3b8d6;
+  --line: #8088b8;
+  --shade: #05060f;
+  --mat: #0d0f22;
+  --mat-line: #ffffff12;
+  --mat-fine: #ffffff08;
+  --on-mat: #f7ecd6;
+  --sheet: #1b2040;
+  --box: #242b55;
+  --band: #0d0f22;
+  --label: #ff9c8b;
+  --dots: #4d5588;
+  --rail: #363f73;
+  --more: #97dfd0;
+  --focus: #f4b731;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+:where(h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, table) { margin: 0; padding: 0; }
+:where(ul, ol) { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  /* the cutting mat from the desk on imshyam.in */
+  background-color: var(--mat);
+  background-image:
+    repeating-linear-gradient(75deg, var(--mat-line) 0 2px, transparent 2px 260px),
+    repeating-linear-gradient(165deg, var(--mat-line) 0 2px, transparent 2px 260px),
+    repeating-linear-gradient(75deg, var(--mat-fine) 0 1px, transparent 1px 52px),
+    repeating-linear-gradient(165deg, var(--mat-fine) 0 1px, transparent 1px 52px);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+}
+
+h1, h2 { font-family: var(--font-pix); font-weight: 700; line-height: 1.15; font-variant-ligatures: none; }
+a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: var(--coral); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sheet { border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--shade); background: var(--sheet); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}

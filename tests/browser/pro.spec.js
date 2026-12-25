@@ -36,6 +36,18 @@ test('off and on again, one click on save saves one text', async ({ openPopup, w
   expect(await page.evaluate(() => window.calls)).toBe(1);
 });
 
+test('the buttons take the text that is in the box now, also right after typing', async ({ openPopup, worker }) => {
+  const page = await openPopup({ ...PRO, savedText: TEXT });
+  await proReady(page);
+  await page.evaluate(() => {
+    const box = document.querySelector('#text-input');
+    box.value = 'a brand new text 1';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#save-text-btn').click();
+  });
+  await expect.poll(async () => (await history(worker))[0]?.text).toBe('a brand new text 1');
+});
+
 test.describe('a saved text', () => {
   test('can not load a picture from the internet', async ({ openPopup, site }) => {
     const page = await openPopup(PRO);

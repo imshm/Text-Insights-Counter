@@ -1,51 +1,46 @@
-// Store selected text temporarily
-let selectedText = '';
+// The right-click menu, and the number of words on the icon.
+import { countText } from './lib/counting.js';
+import { showWords } from './lib/badge.js';
 
-chrome.runtime.onInstalled.addListener(function() {
-  // Create context menu items
-  chrome.contextMenus.create({
-    id: "countSelectedText",
-    title: "Count selected text",
-    contexts: ["selection"]
+const MENU = 'countSelectedText';
+
+chrome.runtime.onInstalled.addListener(() => {
+  // After an update the menu entry is still there, and creating it twice is an error.
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: MENU, title: 'Count selected text', contexts: ['selection'] });
   });
-  
-  // Set default badge background color
-  chrome.action.setBadgeBackgroundColor({ color: "#4285F4" });
+  showSavedText();
 });
 
-// Listen for context menu click
-chrome.contextMenus.onClicked.addListener(function(info, tab) {
-  if (info.menuItemId === "countSelectedText") {
-    selectedText = info.selectionText;
-    
-    // Send message to content script to get selected text
-    chrome.tabs.sendMessage(tab.id, { action: 'countSelectedText' }, function(response) {
-      if (response && response.text) {
-        selectedText = response.text;
-        // Open popup with selected text
-        chrome.action.openPopup();
-      }
+chrome.runtime.onStartup.addListener(showSavedText);
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId !== MENU) return;
+  // Chrome's own version of the selection has no line breaks. It is good enough where the page can not be read.
+  const text = (await readSelection(tab?.id, info.frameId)) || info.selectionText || '';
+  if (!text.trim()) return;
+  // The popup reads the saved text when it opens, so the text has to be there first.
+  await chrome.storage.local.set({ savedText: text });
+  showWords(countText(text).words);
+  // Older versions of Chrome do not let an extension open its popup. Then the icon shows the words, and a click on it the rest.
+  await chrome.action.openPopup(tab?.windowId > 0 ? { windowId: tab.windowId } : undefined).catch(() => {});
+});
+
+/** The click on the menu allows the extension to look into this one tab, until the page changes. */
+async function readSelection(tabId, frameId = 0) {
+  if (!(tabId >= 0)) return '';
+  try {
+    const [answer] = await chrome.scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
+      func: () => window.getSelection()?.toString() ?? '',
     });
+    return answer?.result ?? '';
+  } catch {
+    return ''; // Chrome's own pages, the Web Store, PDF files and frames of other websites stay closed.
   }
-});
+}
 
-// Listen for messages from popup
-chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-  if (request.action === 'getSelectedText') {
-    sendResponse({text: selectedText});
-    selectedText = ''; // Clear after sending
-    return true;
-  }
-  
-  if (request.action === 'updateBadge') {
-    const wordCount = request.wordCount;
-    if (wordCount > 0) {
-      // Format badge text for display (abbreviate if necessary)
-      let badgeText = wordCount < 1000 ? wordCount.toString() : Math.floor(wordCount/1000) + 'k';
-      chrome.action.setBadgeText({text: badgeText});
-    } else {
-      chrome.action.setBadgeText({text: ''});
-    }
-    return true;
-  }
-});
+async function showSavedText() {
+  const { savedText = '' } = await chrome.storage.local.get('savedText');
+  showWords(countText(savedText).words);
+}
