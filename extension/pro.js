@@ -4,7 +4,7 @@ import { filterText } from './lib/filters.js';
 import { withoutHtml } from './lib/html.js';
 
 const HOW_MANY_TEXTS = 5;
-const HOW_MANY_ROWS = 8;
+const HOW_MANY_ROWS = 10;
 
 const find = (selector) => document.querySelector(selector);
 const write = (selector, text) => { find(selector).textContent = text; };
@@ -30,7 +30,7 @@ function icon(name) {
 }
 
 /** `getText` gives the text in the box right now. What is on the screen can be a moment older. */
-export function createPro({ getText, replaceText, undo, say, recount }) {
+export function createPro({ getText, replaceText, resetFilters, say, keep, recount }) {
   const toggle = find('#pro-toggle');
   const area = find('#pro');
   const leaveHtmlOut = find('#exclude-html');
@@ -87,6 +87,8 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
     fill('#grade-gauge', score.grade / 18, score.grade > 12 ? 'is-hard' : score.grade > 8 ? 'is-middle' : '');
   }
 
+  const percent = (share) => (share < 0.01 ? '<1%' : `${Math.round(share * 100)}%`);
+
   function fill(selector, share, look) {
     const bar = find(selector);
     bar.className = look;
@@ -103,6 +105,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
       symbols: ['Numbers, signs and emoji.', 'No numbers, signs or emoji yet.'],
     }[kind];
     write('#frequency-about', about[all.length ? 0 : 1]);
+    const sum = kind === 'words' ? now.counts.words : all.reduce((total, { count }) => total + count, 0);
     const list = find('#frequency');
     list.classList.toggle('is-signs', kind !== 'words');
     list.replaceChildren(...all.slice(0, HOW_MANY_ROWS).map(({ item, count }) => {
@@ -111,7 +114,8 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
       return make('li', { className: 'top-character' },
         make('span', { className: 'character', textContent: item, title: item }),
         make('span', { className: 'bar' }, bar),
-        make('span', { className: 'character-count', textContent: count.toLocaleString('en-US') }));
+        make('span', { className: 'character-count', textContent: count.toLocaleString('en-US') }),
+        make('span', { className: 'character-share', textContent: percent(count / sum) }));
     }));
   }
 
@@ -138,6 +142,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
   }
 
   function showHistory(entries) {
+    const ticked = chosen();
     write('#history-about', entries.length ? `The last ${HOW_MANY_TEXTS} texts, only on this computer.` : 'No saved texts yet. They stay on this computer.');
     find('#history-list').replaceChildren(...entries.map((entry) => {
       const words = countText(entry.text).words;
@@ -148,13 +153,30 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
       };
       return make('li', { className: 'history-item' },
         make('label', {},
-          make('input', { type: 'checkbox', value: String(entry.id) }),
+          make('input', { type: 'checkbox', value: String(entry.id), checked: ticked.includes(String(entry.id)) }),
           make('span', { className: 'history-preview', textContent: previewOf(entry) }),
           make('span', { className: 'history-meta', textContent: `${words.toLocaleString('en-US')} ${words === 1 ? 'word' : 'words'}, ${dateOf(entry)}` })),
         tool('use', 'Put this text in the box', () => { if (!replaceText(entry.text, 'Saved text is in the box')) say('This text is already in the box'); }),
-        tool('close', 'Delete', async () => writeHistory((await readHistory()).filter(({ id }) => id !== entry.id))));
+        tool('close', 'Delete', () => deleteText(entry.id)));
     }));
     showCompare();
+  }
+
+  /** The next text moves under the mouse, so the second half of a double click must not delete it, too. */
+  let deletedAt = -Infinity;
+
+  async function deleteText(id) {
+    if (performance.now() - deletedAt < 500) return;
+    deletedAt = performance.now();
+    const entries = await readHistory();
+    const place = entries.findIndex((entry) => entry.id === id);
+    if (place < 0 || !(await writeHistory(entries.toSpliced(place, 1)))) return;
+    const buttons = document.querySelectorAll('.history-item .tool:last-child');
+    (buttons[Math.min(place, buttons.length - 1)] ?? find('#save-text-btn')).focus();
+    say('Saved text deleted', { undo: async () => {
+      const left = await readHistory();
+      await writeHistory(left.toSpliced(place, 0, entries[place]).slice(0, HOW_MANY_TEXTS));
+    } });
   }
 
   const chosen = () => [...document.querySelectorAll('#history-list :checked')].map((input) => input.value);
@@ -194,7 +216,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
 
   toggle.addEventListener('change', async () => {
     area.hidden = !isOn();
-    chrome.storage.local.set({ proStatus: isOn() ? 'active' : 'inactive' });
+    keep({ proStatus: isOn() ? 'active' : 'inactive' });
     if (!isOn()) leaveHtmlOut.checked = false;
     find('#numbers-note').hidden = true;
     if (isOn()) showHistory(await readHistory());
@@ -203,7 +225,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
 
   for (const input of document.getElementsByName('reading-speed')) {
     input.addEventListener('change', () => {
-      chrome.storage.local.set({ readingSpeed: speed() });
+      keep({ readingSpeed: speed() });
       showReadingTime();
     });
   }
@@ -213,16 +235,17 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
   for (const chip of chips) chip.addEventListener('change', () => { find('#apply-filters-btn').disabled = !chips.some((each) => each.checked); });
   find('#apply-filters-btn').addEventListener('click', () => {
     const [punctuation, numbers, commonWords] = chips.map((chip) => chip.checked);
-    if (!replaceText(filterText(getText(), { punctuation, numbers, commonWords }), 'Filters applied')) say('There is nothing of that in the text');
+    if (!replaceText(filterText(getText(), { punctuation, numbers, commonWords }), 'Filters applied', 'filter')) say('There is nothing of that in the text');
   });
   find('#reset-filters-btn').addEventListener('click', () => {
-    undo();
+    resetFilters();
     for (const chip of chips) chip.checked = false;
     find('#apply-filters-btn').disabled = true;
+    chips[0].focus(); // the button is off now and would lose the focus
   });
 
   leaveHtmlOut.addEventListener('change', recount);
-  find('#extract-text-btn').addEventListener('click', () => replaceText(withoutHtml(getText()), 'HTML tags removed'));
+  find('#extract-text-btn').addEventListener('click', () => replaceText(withoutHtml(getText()), 'HTML tags removed', 'filter'));
 
   find('#save-text-btn').addEventListener('click', saveText);
   find('#compare-btn').addEventListener('click', compare);
@@ -241,7 +264,7 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
       area.hidden = !toggle.checked;
       const known = find(`input[name="reading-speed"][value="${Number(readingSpeed) || 200}"]`);
       if (known) known.checked = true;
-      if (toggle.checked) showHistory(await readHistory());
+      if (toggle.checked) showHistory(await readHistory().catch(() => []));
     },
   };
 }

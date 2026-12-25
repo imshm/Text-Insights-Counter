@@ -42,7 +42,9 @@ export const test = base.extend({
   /** Opens the popup as a page. `saved` is what the storage of the extension already holds. */
   openPopup: async ({ context, worker, extensionId, look }, use) => {
     await use(async (saved = {}, prepare = () => {}) => {
-      await worker.evaluate((values) => chrome.storage.local.set(values), look === 'new' ? { look, ...saved } : saved);
+      // The real background script also writes down when a text came in.
+      const values = { ...(look === 'new' && { look }), ...('savedText' in saved && { savedAt: Date.now() }), ...saved };
+      await worker.evaluate((all) => chrome.storage.local.set(all), values);
       const page = await context.newPage();
       await prepare(page);
       await page.goto(`chrome-extension://${extensionId}/popup.html`);

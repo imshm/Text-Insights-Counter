@@ -25,11 +25,24 @@
   try { last = JSON.parse(recall('lastWords')); } catch { /* then there is nothing to rescue */ }
 
   globalThis.startup = {
-    saved: chrome.storage.local.get(['look', 'theme', 'darkTheme', 'savedText', 'savedAt', 'proStatus', 'readingSpeed'])
-      .catch(() => ({})) // an empty popup that works is better than none
-      .then((saved) => (last && last.at > (saved.savedAt ?? 0) ? { ...saved, savedText: last.text, rescued: true } : saved)),
+    // An empty popup that works is better than none, so a storage that fails counts as an empty one.
+    saved: Promise.all([
+      chrome.storage.local.get(['look', 'theme', 'darkTheme', 'savedText', 'savedAt', 'proStatus', 'readingSpeed']).catch(() => ({})),
+      chrome.storage.session.get('selected').catch(() => ({})),
+    ]).then(([saved, { selected }]) => {
+      // `selected` comes from the right click, when the storage was too full for it.
+      const newest = [last, selected].reduce((best, one) => (one && one.at > best.at ? one : best), { at: saved.savedAt ?? 0, text: null });
+      return newest.text === null ? saved : { ...saved, savedText: newest.text, rescued: true };
+    }),
     keepLastWords(text) { remember('lastWords', JSON.stringify({ text, at: Date.now() })); },
-    forgetLastWords() { try { localStorage.removeItem('lastWords'); } catch { /* nothing was kept */ } },
+    /** Once chrome.storage has a text of this moment or a later one. @param {number} savedAt */
+    forgetLastWords(savedAt) {
+      try {
+        const kept = JSON.parse(localStorage.getItem('lastWords'));
+        if (!(kept?.at > savedAt)) localStorage.removeItem('lastWords');
+      } catch { /* nothing was kept */ }
+      chrome.storage.session.remove('selected').catch(() => {});
+    },
     /** @param {'system' | 'light' | 'dark'} next */
     setTheme(next) { theme = next; remember('theme', next); paint(); },
     /** @param {'simple' | 'new'} next */

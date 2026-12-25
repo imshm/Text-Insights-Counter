@@ -20,6 +20,9 @@ describe('common words', () => {
   const clean = (text) => filterText(text, { commonWords: true });
   test('go away', () => assert.equal(clean('The cat and the dog'), 'cat dog'));
   test('short forms go away as a whole', () => assert.equal(clean("I'm sure it's fine, don't worry"), 'sure fine, worry'));
+  test('US, WHO and IT stay', () => assert.equal(clean('The US economy grew. WHO said IT is hard.'), 'US economy grew. WHO said IT hard.'));
+  test('but not in a text that is all in capital letters', () => assert.equal(clean('IT IS THE END'), 'END'));
+  test('a.m. and i.e. stay in one piece', () => assert.equal(clean('It is 5 a.m. now, i.e. early.'), '5 a.m. now, i.e. early.'));
   test('parts of other words stay', () => assert.equal(clean('Theory of islands'), 'Theory islands'));
 });
 

@@ -48,6 +48,72 @@ test('the buttons take the text that is in the box now, also right after typing'
   await expect.poll(async () => (await history(worker))[0]?.text).toBe('a brand new text 1');
 });
 
+test.describe('undo', () => {
+  test('goes back one step, not to the beginning', async ({ openPopup }) => {
+    const page = await openPopup({ ...PRO, savedText: 'one 2 three' });
+    await page.locator('#filter-numbers').check({ force: true });
+    await page.locator('#apply-filters-btn').click();
+    await page.locator('#clear-btn').click();
+    await page.locator('.toast-notification button').click();
+    await expect(page.locator('#text-input')).toHaveValue('one three');
+  });
+
+  test('reset goes back to the text before the filters, also when a saved text was opened before', async ({ openPopup }) => {
+    const page = await openPopup({ ...PRO, savedText: 'my own text', textHistory: [oldEntry(1, 'saved 1 text, really')] });
+    await page.locator('.history-item button').first().click();
+    await expect(page.locator('#text-input')).toHaveValue('saved 1 text, really');
+    await page.locator('#filter-numbers').check({ force: true });
+    await page.locator('#apply-filters-btn').click();
+    await page.locator('#filter-punctuation').check({ force: true });
+    await page.locator('#apply-filters-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue('saved text really');
+    await page.locator('#reset-filters-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue('saved 1 text, really');
+    expect(await page.evaluate(() => document.activeElement.id)).not.toBe('');
+  });
+});
+
+test.describe('deleting a saved text', () => {
+  const FIVE = [5, 4, 3, 2, 1].map((n) => oldEntry(n, `text number ${n}`));
+  const ids = async (worker) => (await history(worker)).map(({ id }) => id);
+
+  test('a double click deletes only one, and undo brings it back', async ({ openPopup, worker }) => {
+    const page = await openPopup({ ...PRO, savedText: 'x', textHistory: FIVE });
+    await page.locator('.history-item button').nth(1).dblclick({ delay: 60 });
+    await page.waitForTimeout(300);
+    expect(await ids(worker)).toEqual([4, 3, 2, 1]);
+    await page.locator('.toast-notification button').click();
+    await expect.poll(() => ids(worker)).toEqual([5, 4, 3, 2, 1]);
+  });
+
+  test('the keyboard stays in the list', async ({ openPopup, worker }) => {
+    const page = await openPopup({ ...PRO, savedText: 'x', textHistory: FIVE });
+    await page.locator('.history-item button').nth(1).press('Enter');
+    await expect.poll(() => ids(worker)).toEqual([4, 3, 2, 1]);
+    expect(await page.evaluate(() => Boolean(document.activeElement.closest('.history-item')))).toBe(true);
+  });
+});
+
+test('saving a text keeps the ticks for the comparison', async ({ openPopup }) => {
+  const page = await openPopup({ ...PRO, savedText: 'a new text', textHistory: [oldEntry(2, 'two'), oldEntry(1, 'one')] });
+  for (const tick of await page.locator('.history-item input').all()) await tick.check({ force: true });
+  await page.locator('#save-text-btn').click();
+  await expect(page.locator('.history-item')).toHaveCount(3);
+  await expect(page.locator('.history-item input:checked')).toHaveCount(2);
+  await expect(page.locator('#compare-btn')).toBeEnabled();
+});
+
+test('the PRO numbers follow, also when somebody copies at once after pasting a long text', async ({ openPopup }) => {
+  const page = await openPopup({ ...PRO, savedText: 'one two' });
+  await page.evaluate(() => {
+    const box = document.querySelector('#text-input');
+    box.value = 'word '.repeat(30_000);
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('#copy-btn').click();
+  });
+  await expect(page.locator('.reading-time-value')).toHaveText('2 h 30 min');
+});
+
 test.describe('a saved text', () => {
   test('can not load a picture from the internet', async ({ openPopup, site }) => {
     const page = await openPopup(PRO);
@@ -127,6 +193,20 @@ test.describe('removing HTML', () => {
     await page.locator('#exclude-html').uncheck({ force: true });
     await expect(page.locator('#text-input')).toHaveValue('<i>something</i> else now');
   });
+});
+
+test('taking the HTML out keeps the lines of a text that has only a few tags', async ({ openPopup }) => {
+  for (const [html, text] of [
+    ['Dear all,\nfirst line.\n\nSecond paragraph.<br>\nThird line.', 'Dear all,\nfirst line.\n\nSecond paragraph.\nThird line.'],
+    ['<h2>Title</h2>\nFirst paragraph,\nsecond line.\n\nSecond paragraph.\n<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>', 'Title\nFirst paragraph, second line.\n\nSecond paragraph.\nOne\nTwo'],
+    ['<p>One</p>\n\n<p>Two</p><pre>if a:\n    b</pre>', 'One\n\nTwo\nif a:\n    b'],
+    ['See <https://example.com/page> and List<String>, <b>now</b>. 3 < 5', 'See <https://example.com/page> and List<String>, now. 3 < 5'],
+  ]) {
+    const page = await openPopup({ ...PRO, savedText: html });
+    await page.locator('#extract-text-btn').click();
+    await expect(page.locator('#text-input')).toHaveValue(text);
+    await page.close();
+  }
 });
 
 test.describe('filters', () => {

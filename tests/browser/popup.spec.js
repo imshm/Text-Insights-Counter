@@ -149,6 +149,20 @@ test('a text whose saving is still on its way is kept, too', async ({ openPopup 
   expect(await page.evaluate(() => localStorage.getItem('lastWords'))).toContain('on its way');
 });
 
+test('a full storage does not stop the look and the theme, and the popup says so', async ({ openPopup, worker }) => {
+  const page = await openPopup({ savedText: 'one' });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await worker.evaluate(async () => {
+    const used = await chrome.storage.local.getBytesInUse();
+    await chrome.storage.local.set({ filler: 'x'.repeat(chrome.storage.local.QUOTA_BYTES - used - 12) });
+  });
+  await page.locator('input[name="theme"][value="dark"]').check({ force: true });
+  await expect(page.locator('.toast-notification')).toContainText('storage of the browser is full');
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+  expect(errors).toEqual([]);
+});
+
 test('broken entries in the storage do not leave an empty popup', async ({ openPopup, context, extensionId }) => {
   const other = await context.newPage();
   await other.goto(`chrome-extension://${extensionId}/privacy.html`);

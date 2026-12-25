@@ -7,7 +7,8 @@ import { createPro } from './pro.js';
 const find = (selector) => document.querySelector(selector);
 const box = find('#text-input');
 const toast = find('.toast-notification');
-const undoButtons = [toast.querySelector('button'), find('#reset-filters-btn')];
+const undoButton = toast.querySelector('button');
+const resetButton = find('#reset-filters-btn');
 
 /** Longer texts are counted and saved when the typing pauses, so that typing stays quick. */
 const LONG = 100_000;
@@ -73,9 +74,10 @@ async function save() {
   const text = unsaved;
   unsaved = null;
   onItsWay = text;
+  const savedAt = Date.now();
   try {
-    await chrome.storage.local.set({ savedText: text, savedAt: Date.now() });
-    globalThis.startup.forgetLastWords();
+    await chrome.storage.local.set({ savedText: text, savedAt });
+    globalThis.startup.forgetLastWords(savedAt);
   } catch {
     say('This text is too long to keep. It is gone when you close this window.', { bad: true });
   }
@@ -94,51 +96,60 @@ window.addEventListener('pagehide', saveNow);
 
 // ---------------------------------------------------------------- changing the text for the user
 
-/** The text before the last change by a button, as long as nobody typed anything after it. */
-let before = null;
+/** The texts before the changes by buttons, the latest at the end. Typing forgets them, so undo never goes over new words. */
+let steps = [];
 
-function replaceText(text, message) {
+/** @param {string} text @param {string} message @param {'filter' | 'other'} kind Reset goes back over all filters. */
+function replaceText(text, message, kind = 'other') {
   if (text === box.value) return false;
-  before ??= box.value;
-  box.value = text;
-  for (const button of undoButtons) button.disabled = false;
-  count();
-  showPro();
-  saveLater();
-  say(message, { undo: true });
+  steps = [...steps.slice(-9), { text: box.value, kind }];
+  putText(text);
+  say(message, { undo: () => { putText(steps.pop().text); box.focus(); } });
   return true;
 }
 
-function undo() {
-  if (before === null) return;
-  box.value = before;
-  forgetBefore();
+function putText(text) {
+  box.value = text;
+  resetButton.disabled = steps.at(-1)?.kind !== 'filter';
   count();
   showPro();
   saveLater();
-  hideToast();
 }
 
-function forgetBefore() {
-  before = null;
-  for (const button of undoButtons) button.disabled = true;
-  if (!toast.lastElementChild.hidden) hideToast();
+/** Back to the text before the filters. */
+function resetFilters() {
+  let text = null;
+  while (steps.at(-1)?.kind === 'filter') text = steps.pop().text;
+  if (text === null) return;
+  putText(text);
+  hideToast();
 }
 
 // ---------------------------------------------------------------- messages
 
-function say(message, { undo: canUndo = false, bad = false } = {}) {
+/** What the undo button in the message does. @type {(() => void) | null} */
+let takeBack = null;
+
+/** @param {string} message @param {{ undo?: (() => void) | null, bad?: boolean }} options */
+function say(message, { undo = null, bad = false } = {}) {
+  takeBack = undo;
   toast.firstElementChild.textContent = message;
-  toast.lastElementChild.hidden = !canUndo;
+  undoButton.hidden = !undo;
   toast.classList.toggle('is-bad', bad);
   toast.classList.add('is-shown');
   clearTimeout(say.timer);
-  say.timer = setTimeout(hideToast, canUndo || bad ? 6000 : 1800);
+  say.timer = setTimeout(hideToast, undo || bad ? 6000 : 1800);
 }
 
 function hideToast() {
   clearTimeout(say.timer);
+  takeBack = null;
   toast.classList.remove('is-shown');
+}
+
+/** Keeps a setting. The change itself works also when the storage is full. */
+function keep(values) {
+  chrome.storage.local.set(values).catch(() => say('The storage of the browser is full, so this is not kept. Delete a saved text to make room.', { bad: true }));
 }
 
 async function copy(text, message) {
@@ -179,7 +190,7 @@ function showLook(look) {
 
 lookButton.addEventListener('click', () => {
   const look = document.documentElement.dataset.look === 'new' ? 'simple' : 'new';
-  chrome.storage.local.set({ look });
+  keep({ look });
   showLook(look);
   scrollTo(0, 0);
   lookButton.focus(); // moving the blocks takes the focus away
@@ -187,15 +198,29 @@ lookButton.addEventListener('click', () => {
 
 // ---------------------------------------------------------------- start
 
-const pro = createPro({ getText: () => box.value, replaceText, undo, say, recount: () => { count(); showPro(); } });
+const pro = createPro({ getText: () => box.value, replaceText, resetFilters, say, keep, recount: () => { count(); showPro(); } });
 
-box.addEventListener('input', () => { forgetBefore(); textChanged(); });
+/** For the buttons that take the numbers, while a long text still waits to be counted. */
+function countNow() {
+  if (!countLater.timer) return;
+  count();
+  showPro();
+}
+
+box.addEventListener('input', () => {
+  if (steps.length) {
+    steps = [];
+    resetButton.disabled = true;
+    hideToast();
+  }
+  textChanged();
+});
 
 for (const cell of cells) {
   const name = cell.querySelector('.count-name');
   const label = name.textContent;
   cell.addEventListener('click', async () => {
-    if (countLater.timer) count();
+    countNow();
     if (!(await copy(String(counts[cell.dataset.count]), `${label}: ${cell.querySelector('.count-value').textContent} copied`))) return;
     name.textContent = 'Copied';
     cell.classList.add('is-copied');
@@ -204,7 +229,7 @@ for (const cell of cells) {
 }
 
 find('#copy-btn').addEventListener('click', () => {
-  if (countLater.timer) count();
+  countNow();
   const names = { characters: 'Characters', charactersNoSpaces: 'Characters without spaces', words: 'Words', paragraphs: 'Paragraphs', sentences: 'Sentences', whitespace: 'Whitespace' };
   copy(Object.entries(names).map(([key, name]) => `${name}: ${counts[key].toLocaleString('en-US')}`).join('\n'), 'Stats copied');
 });
@@ -214,12 +239,16 @@ find('#clear-btn').addEventListener('click', () => {
   save(); // not later, it may be a private text
   box.focus();
 });
-undoButtons[0].addEventListener('click', undo);
+undoButton.addEventListener('click', () => {
+  const action = takeBack;
+  hideToast();
+  action?.();
+});
 
 for (const choice of document.getElementsByName('theme')) {
   choice.addEventListener('change', () => {
     globalThis.startup.setTheme(choice.value);
-    chrome.storage.local.set({ theme: choice.value });
+    keep({ theme: choice.value });
   });
 }
 
@@ -239,6 +268,6 @@ count();
 if (pro.isOn()) pro.show(box.value, counted, counts);
 document.documentElement.classList.remove('is-waiting');
 if (saved.rescued) saveLater();
-else globalThis.startup.forgetLastWords();
+else globalThis.startup.forgetLastWords(Date.now());
 box.focus({ preventScroll: true });
 box.scrollTop = 0;

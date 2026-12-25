@@ -87,21 +87,30 @@ function countParagraphs(text) {
 const list = (words) => new Set(words.split(' '));
 
 /** A full stop after one of these does not end the sentence. */
-const NEVER_LAST = list('mr mrs ms mx dr prof rev hon st mt gen col capt lt sgt gov sen rep vs cf viz e.g i.e डॉ प्रो');
+const NEVER_LAST = list('mr mrs ms mx dr prof rev hon mt gen col capt lt sgt gov sen rep vs cf viz e.g i.e mme mlle sra srta ee bzw ca inkl ggf evtl डॉ प्रो पं रु कु');
 /** After one of these it does, when the next word begins with a capital letter. */
-const SOMETIMES_LAST = list('etc jr sr inc ltd co corp al dept est approx a.m p.m');
+const SOMETIMES_LAST = list('etc inc ltd co corp dept est approx a.m p.m usw');
+/** The same for days and months, but only with a capital letter: Mon. and not the sun. */
+const DAYS = list('mon tue tues wed thu thur thurs fri sat sun jan feb mar apr jun jul aug sep sept oct nov dec');
+/** A name can follow here, so a capital letter says nothing: St. John, Sr. García. Only a typical first word ends the sentence. */
+const BEFORE_NAMES = list('st ave rd blvd jr sr al uu');
 /** Short forms only in front of a number: No. 5, Fig. 3, Jan. 1 */
-const BEFORE_NUMBER = list('no nos nr vol ch fig figs p pp pg sec art ed ca approx jan feb mar apr jun jul aug sep sept oct nov dec');
-/** Words that often begin a sentence. They decide after "U.S." and "plan B.", where a capital letter alone says nothing. */
+const BEFORE_NUMBER = list('no nos nr vol ch fig figs p pp pg sec art ed approx jan feb mar apr jun jul aug sep sept oct nov dec');
+/** In German a full stop makes a date: 3. Oktober */
+const GERMAN_MONTHS = list('januar februar märz april mai juni juli august september oktober november dezember');
+/** Behind one of these a single letter is a name, not a short form: vitamin C, plan B. */
+const BEFORE_LETTER = list('vitamin plan grade type class option hepatitis appendix part section group team level size point phase category table figure letter');
+/** Words that often begin a sentence. */
 const STARTERS = list('the a an it he she we they you i this that these those there then in on at for from but and so if when while after before what who why how yes no my our your his her their its');
 
-/** One or more end marks with the quotes and brackets that close after them, or a line break. */
-const STOP = /([.!?…\p{Sentence_Terminal}]+)([\p{Pe}\p{Pf}"'’*_]*)(\s*)|\n\s*/gu;
+/** End marks with everything that closes behind them (quotes, brackets, emoji, footnotes like [1]), or a line break. */
+const STOP = /([.!?…\p{Sentence_Terminal}]+)((?:[\p{Pe}\p{Pf}"'’*_]|\[[\p{N}a-z]{1,4}\]|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*/gu;
 const NEXT_WORD = /[\p{Ps}\p{Pi}"'*_¿¡]*([\p{L}\p{M}]*)/uy;
 const BLANK_LINE = /\n[^\S\n]*\n/;
 
 /** @param {string} text */
 function countSentences(text) {
+  const wrapped = wrappedBreaks(text);
   const letter = /[\p{L}\p{N}]/gu;
   let letterAt = letter.exec(text)?.index ?? Infinity;
   let count = 0;
@@ -117,7 +126,7 @@ function countSentences(text) {
   };
   STOP.lastIndex = 0;
   for (let stop = STOP.exec(text); stop; stop = STOP.exec(text)) {
-    if (endsSentence(text, from, stop, STOP.lastIndex)) close(STOP.lastIndex);
+    if (endsSentence(text, from, stop, STOP.lastIndex, wrapped)) close(STOP.lastIndex);
   }
   close(text.length + 1);
   return count;
@@ -128,37 +137,88 @@ function countSentences(text) {
  * @param {number} from Where this sentence began.
  * @param {RegExpExecArray} stop
  * @param {number} after The place behind the stop.
+ * @param {Set<number>} wrapped
  */
-function endsSentence(text, from, stop, after) {
+function endsSentence(text, from, stop, after, wrapped) {
   const [all, marks, closers, gap] = stop;
   if (after >= text.length) return true;
   NEXT_WORD.lastIndex = after;
   const next = NEXT_WORD.exec(text)?.[1] ?? '';
   const small = /^\p{Ll}/u.test(next);
 
-  if (marks === undefined) return !small || BLANK_LINE.test(all); // a line that ends without an end mark
-  if (gap === '' && /^[.!?…]+$/.test(marks)) return false; // 3.14, example.com, ?q=1
+  if (marks === undefined) return BLANK_LINE.test(all) || !(small || wrapped.has(stop.index)); // a line that ends without an end mark
+  const quoted = /^[\p{Pe}\p{Pf}"'’*_]/u.test(closers);
+  if (gap === '' && (/^[.!?…]+$/.test(marks) || (quoted && next))) return false; // 3.14, example.com, ?q=1, “你好。”然后
   if (BLANK_LINE.test(gap)) return true;
 
   if (marks === '.') {
-    const word = text.slice(Math.max(from, stop.index - 20), stop.index).match(/[^\s([{"'“‘„*_]*$/)?.[0] ?? '';
+    const line = text.slice(Math.max(from, stop.index - 40), stop.index);
+    const word = line.match(/[^\s([{"'“‘„*_]*$/)?.[0] ?? '';
+    const ahead = line.slice(0, line.length - word.length);
     const key = word.toLowerCase();
     const number = /^\p{N}/u.test(text.slice(after, after + 2));
-    if (NEVER_LAST.has(key)) return false;
     if (number && BEFORE_NUMBER.has(key)) return false;
     if (isListNumber(text, stop.index - word.length, key)) return false;
-    if (SOMETIMES_LAST.has(key)) return !small && !number;
-    const initial = /^\p{Lu}$/u.test(word) && word !== 'I';
-    if (initial || /^(?:\p{L}\.)+\p{L}$/u.test(word)) return !small && STARTERS.has(next.toLowerCase());
+    if (/^\p{N}+$/u.test(word) && GERMAN_MONTHS.has(next.toLowerCase())) return false;
+    const milliseconds = key === 'ms' && /\p{N}\s?$/u.test(ahead);
+    if (NEVER_LAST.has(key) && !milliseconds) return false;
+    if (SOMETIMES_LAST.has(key) || (DAYS.has(key) && /^\p{Lu}/u.test(word))) return !small && !number;
+    if (BEFORE_NAMES.has(key) || isShortForm(word, ahead)) return !small && STARTERS.has(next.toLowerCase());
   } else if (/^[.…]+$/.test(marks)) {
     return !small; // Wait... what?
   }
-  return !(small && closers); // "Stop!" he said.
+  return !(small && quoted); // "Stop!" he said.
+}
+
+/** J. K. Rowling, the U.S. Army, a Ph.D., एम.एस. धोनी, z. B. @param {string} word @param {string} ahead The text before it. */
+function isShortForm(word, ahead) {
+  if (/^(?:[\p{L}\p{M}]{1,3}\.)+[\p{L}\p{M}]{1,3}$/u.test(word)) return true;
+  if (!/^\p{L}$/u.test(word) || word === 'I') return false;
+  return !BEFORE_LETTER.has(ahead.match(/(\p{L}+)\s$/u)?.[1].toLowerCase() ?? '');
 }
 
 /** The 1. or a. or iv. in front of a line in a list. @param {string} text @param {number} at @param {string} word */
 function isListNumber(text, at, word) {
   return /^(?:\p{N}{1,3}|\p{L}|[ivx]{1,5})$/u.test(word) && /(?:^|\n)[^\S\n]*$/.test(text.slice(Math.max(0, at - 20), at));
+}
+
+/**
+ * Line breaks that are only there because the line was full, as in emails and in text from a PDF file:
+ * the first word of the next line had no room any more. In a list or a poem that is true for a few lines only.
+ * @param {string} text
+ */
+function wrappedBreaks(text) {
+  /** @type {Set<number>} */
+  const found = new Set();
+  /** Of every line in this block: where it ends, how long it is, and how long its first word is. @type {number[]} */
+  let block = [];
+  let longest = 0;
+  const close = () => {
+    const breaks = block.length / 3 - 1;
+    if (longest >= 30 && breaks > 0) {
+      const full = [];
+      for (let i = 0; i < breaks * 3; i += 3) if (block[i + 1] + 1 + block[i + 5] > longest) full.push(block[i]);
+      if (full.length >= breaks * 0.6) for (const end of full) found.add(end);
+    }
+    block = [];
+    longest = 0;
+  };
+  if (!text.includes('\n')) return found;
+  for (let start = 0; start <= text.length;) {
+    const at = text.indexOf('\n', start);
+    const end = at < 0 ? text.length : at;
+    const line = text.slice(start, end).trim();
+    if (line) {
+      const space = line.search(/\s/);
+      block.push(end, line.length, space < 0 ? line.length : space);
+      longest = Math.max(longest, line.length);
+    } else if (block.length) {
+      close();
+    }
+    start = end + 1;
+  }
+  close();
+  return found;
 }
 
 // ---------------------------------------------------------------- how often is what in the text
@@ -171,19 +231,23 @@ export const COMMON_WORDS = (
   + 'what which who whom whose when where why how not no yes too very just also only own same such both each all any some more most other'
 ).split(' ');
 
-const COMMON = new Set(COMMON_WORDS);
+const COMMON = new Set([...COMMON_WORDS, "won't", "shan't", "ain't"]);
+/** Written like this they are names, in a text that also has small letters. */
+export const NAMES_IN_CAPITALS = /^(?:US|WHO|IT)$/;
 /** The word itself, without the quotes, brackets and commas around it. */
 const CORE = /[\p{L}\p{M}\p{N}]+(?:[^\s\p{L}\p{M}\p{N}]+[\p{L}\p{M}\p{N}]+)*/u;
 
 /**
- * Every different word in small letters, and how often it is there.
+ * Every different word in small letters, and how often it is there. Only US, WHO and IT keep their capital letters.
  * @param {string} text
  * @returns {Map<string, number>}
  */
 export function wordFrequency(text) {
   const found = new Map();
+  const mixed = /\p{Ll}/u.test(text);
   eachWord(text, (word) => {
-    const core = CORE.exec(word)?.[0].toLowerCase().replaceAll('’', "'");
+    const own = CORE.exec(word)?.[0] ?? '';
+    const core = mixed && NAMES_IN_CAPITALS.test(own) ? own : own.toLowerCase().replaceAll('’', "'");
     if (core) found.set(core, (found.get(core) ?? 0) + 1);
   });
   return found;
@@ -198,7 +262,8 @@ const ranked = (found) => [...found].map(([item, count]) => ({ item, count })).s
  * @param {Map<string, number>} words
  */
 export function topWords(text, words = wordFrequency(text)) {
-  return ranked(words).filter(({ item }) => item.length <= 40 && /\p{L}/u.test(item) && !COMMON.has(item.replace(/(?:n't|'\p{L}{1,2})$/u, '')));
+  const isCommon = (/** @type {string} */ word) => [word, word.replace(/n't$/, ''), word.replace(/'\p{L}{1,2}$/u, '')].some((form) => COMMON.has(form));
+  return ranked(words).filter(({ item }) => item.length <= 40 && /\p{L}/u.test(item) && !isCommon(item));
 }
 
 /**
@@ -251,7 +316,7 @@ export function readability(text, words = wordFrequency(text), sentences = count
     const spoken = countSyllables(word) || 1;
     total += count;
     letters += own * count;
-    latin += (word.match(/[a-z0-9]/g)?.length ?? 0) * count;
+    latin += (word.match(/[a-z0-9]/gi)?.length ?? 0) * count;
     syllables += spoken * count;
     if (spoken >= 3) long += count;
   }
@@ -287,7 +352,11 @@ export function countSyllables(word) {
 
 // ---------------------------------------------------------------- HTML
 
-const TAG = /<\/?[a-z][a-z0-9:-]*(?=[\s/>])[^<>]*>|<!--|<!doctype\b/gi;
+/** Only real names, so that List<String> and an address between < and > stay text. A name with a hyphen is always allowed in HTML. */
+const NAMES = 'a|abbr|address|area|article|aside|audio|b|base|bdi|bdo|big|blockquote|body|br|button|canvas|caption|center|circle|cite|code|col|colgroup|data|datalist|dd|defs|del|details|dfn|dialog|div|dl|dt|ellipse|em|embed|fieldset|figcaption|figure|font|footer|form|frame|frameset|g|h[1-6]|head|header|hgroup|hr|html|i|iframe|img|input|ins|kbd|label|legend|li|link|main|map|mark|math|menu|meta|meter|nav|noscript|object|ol|optgroup|option|output|p|param|path|picture|polygon|polyline|pre|progress|q|rect|rp|rt|ruby|s|samp|script|search|section|select|slot|small|source|span|strike|strong|style|sub|summary|sup|svg|table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr|track|tt|u|ul|var|video|wbr|[a-z][a-z0-9]*-[a-z0-9-]*';
+const TAG = new RegExp(`<\\/?(?:${NAMES})(?=[\\s/>])[^<>]*>|<!--|<!doctype\\b`, 'gi');
+/** Every < that does not begin a tag. */
+export const NOT_A_TAG = new RegExp(`<(?!\\/?(?:${NAMES})(?=[\\s/>])|!--|!doctype\\b)`, 'gi');
 
 /** @param {string} text */
 export function findHtml(text) {

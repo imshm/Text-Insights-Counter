@@ -62,6 +62,16 @@ test('works on a page that lets no extension in', async ({ context, worker, exte
   await expect.poll(popup).toMatchObject({ text: 'Three words here', words: '3' });
 });
 
+test('works when the storage is full', async ({ context, worker, extensionId, site }) => {
+  await worker.evaluate(() => chrome.storage.local.set({ savedText: 'old', filler: 'x'.repeat(chrome.storage.local.QUOTA_BYTES - 60) }));
+  const page = await context.newPage();
+  await page.goto(site.url);
+  const popup = await lookInto(context, extensionId);
+  await page.bringToFront();
+  await click(worker, { selectionText: 'First line of the page. Second line, with more words.' });
+  await expect.poll(popup).toMatchObject({ text: /First line/, words: '10' });
+});
+
 test('puts the words of the selected text on the icon', async ({ context, worker, site }) => {
   await worker.evaluate(() => chrome.storage.local.set({ savedText: 'old' }));
   const page = await context.newPage();

@@ -147,11 +147,13 @@ textarea:focus-visible { border-color: var(--blue); outline: 1px solid var(--blu
 .facts dd { align-self: end; font-weight: 600; }
 
 .top-characters { display: grid; gap: 7px; }
-.top-character { display: grid; grid-template-columns: 104px 1fr auto; align-items: center; gap: 10px; }
-.is-signs .top-character { grid-template-columns: 30px 1fr auto; }
+.top-character { display: grid; grid-template-columns: 104px 1fr auto 34px; align-items: center; gap: 10px; }
+.is-signs .top-character { grid-template-columns: 30px 1fr auto 34px; }
 .character { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .top-character .bar i { background: var(--blue); }
-.character-count { min-width: 3ch; color: var(--soft); font-size: 12px; text-align: right; }
+.character-count, .character-share { font-size: 12px; text-align: right; }
+.character-count { min-width: 2ch; font-weight: 600; }
+.character-share { color: var(--soft); }
 
 .check { display: flex; align-items: center; gap: 7px; width: fit-content; cursor: pointer; }
 input[type="checkbox"] { accent-color: var(--blue); }

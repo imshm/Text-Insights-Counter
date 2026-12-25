@@ -105,6 +105,42 @@ table('sentences', [
   ['डॉ. शर्मा आए।', 1],
   ['你好。今天天气很好！是吗？', 3],
   ['مرحبا. كيف حالك؟', 2],
+
+  // text that was broken into lines of the same width: emails, PDF files
+  ['Hello Anna,\nThe meeting with the people from the\nLondon office is moved to Monday, because\nMr. Smith is ill and can not travel to\nBerlin this week. See you!', 3],
+  ['The meeting about the new budget with the team of\nAnna is moved to next week, because the people from\nLondon can not come before that. Please tell the\nOthers about it.', 2],
+  ['यह एक बहुत लंबा वाक्य है जो एक किताब से आया है और\nजिसमें हर पंक्ति लगभग उतनी ही लंबी है जितनी पहली\nपंक्ति थी।', 1],
+  ['Der neue Plan wurde gestern in der Sitzung von der\nLeitung des Hauses vorgestellt und danach in einer\nRunde besprochen.', 1],
+  ['Milk\nEggs\nBread', 3],
+  ['Buy two bottles of milk\nCall the plumber about the kitchen sink\nWrite to Tom\nPay the bill for the water', 4],
+
+  // short forms
+  ['The office is on Main St. It opens at nine.', 2],
+  ['We saw St. John there.', 1],
+  ['The latency is 5 ms. The limit is 10 ms.', 2],
+  ['Ms. Brown is here.', 1],
+  ['Vitamin C. Good for you.', 2],
+  ['She has a Ph.D. in biology.', 1],
+  ['He got his B.Sc. in 2010 and his M.Sc. later.', 1],
+  ['Smith et al. (2020) found it.', 1],
+  ['We meet on Mon. at 5.', 1],
+  ['I like the sun. It is warm.', 2],
+  ['एम.एस. धोनी आए।', 1],
+  ['डॉ. ए.पी.जे. अब्दुल कलाम यहाँ थे।', 1],
+  ['वह 5 कि.मी. दूर है।', 1],
+  ['यह रु. 500 है।', 1],
+  ['Am 3. Oktober 1990 war es so.', 1],
+  ['Das ist z. B. für uns gut, d. h. nicht schlecht.', 1],
+  ['Hunde, Katzen usw. sind Tiere.', 1],
+  ['El Sr. García llegó.', 1],
+  ['La Sra. López vive en EE. UU. desde 2010.', 1],
+  ['Mme. Curie est ici.', 1],
+  ['Он родился в 1990 г. в Москве.', 1],
+
+  // what can stand directly behind the end mark
+  ['Paris is the capital of France.[1] It has two million people.[2][3] The city is old.', 3],
+  ['I love it.😀 So good.', 2],
+  ['他说：“你好。”然后走了。', 1],
 ]);
 
 table('paragraphs', [
@@ -158,6 +194,11 @@ describe('character frequency', () => {
 describe('finding HTML', () => {
   test('counts tags', () => assert.equal(findHtml('<p class="a">Hi <b>you</b></p><br/>').tags, 5));
   test('a comparison is not a tag', () => assert.equal(findHtml('if a < b and c > d').tags, 0));
+  test('an address or a type in a program is not a tag', () => {
+    assert.equal(findHtml('See <https://example.com/page> or <me@example.com>').tags, 0);
+    assert.equal(findHtml('List<String> and Map<K, V>').tags, 0);
+    assert.equal(findHtml('<my-button>Go</my-button>').tags, 2);
+  });
   test('counts every kind of code block', () => {
     assert.equal(findHtml('<code>a</code> ```b``` <pre>c</pre>').codeBlocks, 3);
     assert.equal(findHtml('<code class="js">a</code>').codeBlocks, 1);
@@ -170,6 +211,8 @@ describe('top words', () => {
   test('the most used first, big and small letters together', () => assert.deepEqual(words('Cat, dog. cat! "Dog" (cat) bird'), ['cat 3', 'dog 2', 'bird 1']));
   test('without the and and, and without their short forms', () => assert.deepEqual(words("The cat and the dog. It's a cat, isn't it? I don’t know."), ['cat 2', 'dog 1', 'know 1']));
   test('numbers alone are not words that say something', () => assert.deepEqual(words('2024 was 100 good'), ['good 1']));
+  test('US, WHO and IT are not us, who and it', () => assert.deepEqual(words('The US and the WHO tell us about IT. It is who we are.').sort(), ['IT 1', 'US 1', 'WHO 1', 'tell 1']));
+  test("can't and won't are common words, too", () => assert.deepEqual(words("I can't and I won't sing"), ['sing 1']));
   test('Hindi words stay whole', () => assert.deepEqual(words('किताब, किताब।'), ['किताब 2']));
 });
 
