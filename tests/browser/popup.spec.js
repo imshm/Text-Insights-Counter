@@ -133,6 +133,32 @@ test('clear leaves no copy of the text anywhere', async ({ openPopup, worker }) 
   ])).not.toContain('secret');
 });
 
+test('clear is written down at once', async ({ openPopup, worker }) => {
+  const page = await openPopup({ savedText: 'my secret text' });
+  await page.locator('#clear-btn').click();
+  await page.waitForTimeout(100);
+  expect(await worker.evaluate(async () => (await chrome.storage.local.get('savedText')).savedText)).toBe('');
+});
+
+test('a text whose saving is still on its way is kept, too', async ({ openPopup }) => {
+  const page = await openPopup();
+  await page.evaluate(() => { chrome.storage.local.set = () => new Promise(() => {}); });
+  await page.locator('#text-input').fill('on its way');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  expect(await page.evaluate(() => localStorage.getItem('lastWords'))).toContain('on its way');
+});
+
+test('broken entries in the storage do not leave an empty popup', async ({ openPopup, context, extensionId }) => {
+  const other = await context.newPage();
+  await other.goto(`chrome-extension://${extensionId}/privacy.html`);
+  await other.evaluate(() => localStorage.setItem('lastWords', '{broken'));
+  const page = await openPopup({ ...PRO, savedText: 'one two', readingSpeed: 'fast', theme: 'pink', textHistory: [null, {}, { id: 1, text: 'still good', date: 'then', stats: {} }] });
+  await expect(number(page, 'word')).toHaveText('2');
+  await expect(page.locator('#text-input')).toBeVisible();
+  await expect(page.locator('.history-item')).toHaveCount(1);
+});
+
 test('a text from the right click is newer than the last words in the popup', async ({ openPopup, worker }) => {
   const page = await openPopup();
   await page.locator('#text-input').fill('last words');
@@ -197,6 +223,24 @@ test.describe('on a dark system', () => {
     const page = await openPopup();
     const [r, g, b] = await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number));
     expect(r + g + b).toBeLessThan(200);
+  });
+});
+
+test.describe('on a dark system, after an update from 1.1.0', () => {
+  test.use({ colorScheme: 'dark' });
+  const update = (worker) => worker.evaluate(() => chrome.runtime.onInstalled.dispatch({ reason: 'update', previousVersion: '1.1.0' }));
+  const isDark = (page) => page.evaluate(() => document.documentElement.dataset.theme === 'dark');
+
+  test('the popup stays light for people who never chose a theme', async ({ openPopup, worker }) => {
+    await update(worker);
+    await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('theme')).theme)).toBe('light');
+    expect(await isDark(await openPopup({ savedText: 'one' }))).toBe(false);
+  });
+
+  test('and dark for people who chose dark', async ({ openPopup, worker }) => {
+    await worker.evaluate(() => chrome.storage.local.set({ darkTheme: true }));
+    await update(worker);
+    expect(await isDark(await openPopup({ savedText: 'one' }))).toBe(true);
   });
 });
 

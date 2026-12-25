@@ -58,6 +58,8 @@ function textChanged() {
 // ---------------------------------------------------------------- keeping the text
 
 let unsaved = null;
+/** Given to chrome.storage, but it did not say yet that it has it. */
+let onItsWay = null;
 
 function saveLater() {
   unsaved = box.value;
@@ -70,18 +72,21 @@ async function save() {
   if (unsaved === null) return;
   const text = unsaved;
   unsaved = null;
+  onItsWay = text;
   try {
     await chrome.storage.local.set({ savedText: text, savedAt: Date.now() });
     globalThis.startup.forgetLastWords();
   } catch {
     say('This text is too long to keep. It is gone when you close this window.', { bad: true });
   }
+  if (onItsWay === text) onItsWay = null;
 }
 
 /** The popup is closed by a click anywhere else, and Chrome does not wait for chrome.storage. */
 function saveNow() {
-  if (unsaved === null) return;
-  globalThis.startup.keepLastWords(unsaved);
+  const text = unsaved ?? onItsWay;
+  if (text === null) return;
+  globalThis.startup.keepLastWords(text);
   save();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -206,6 +211,7 @@ find('#copy-btn').addEventListener('click', () => {
 
 find('#clear-btn').addEventListener('click', () => {
   replaceText('', 'Text cleared');
+  save(); // not later, it may be a private text
   box.focus();
 });
 undoButtons[0].addEventListener('click', undo);
@@ -222,7 +228,8 @@ const saved = await globalThis.startup.saved;
 showLook(saved.look === 'new' ? 'new' : 'simple');
 
 // Version 1.1.0 only knew dark or not dark, and wrote it down when somebody used the switch.
-const theme = saved.theme ?? { true: 'dark', false: 'light' }[saved.darkTheme] ?? 'system';
+const known = ['light', 'dark', 'system'].includes(saved.theme) ? saved.theme : undefined;
+const theme = known ?? { true: 'dark', false: 'light' }[saved.darkTheme] ?? 'system';
 globalThis.startup.setTheme(theme);
 find(`input[name="theme"][value="${theme}"]`).checked = true;
 

@@ -21,10 +21,12 @@
   system.addEventListener('change', paint);
 
   // Chrome can close the popup faster than chrome.storage takes the last words. Then they are still here.
-  const last = JSON.parse(recall('lastWords') ?? 'null');
+  let last = null;
+  try { last = JSON.parse(recall('lastWords')); } catch { /* then there is nothing to rescue */ }
 
   globalThis.startup = {
     saved: chrome.storage.local.get(['look', 'theme', 'darkTheme', 'savedText', 'savedAt', 'proStatus', 'readingSpeed'])
+      .catch(() => ({})) // an empty popup that works is better than none
       .then((saved) => (last && last.at > (saved.savedAt ?? 0) ? { ...saved, savedText: last.text, rescued: true } : saved)),
     keepLastWords(text) { remember('lastWords', JSON.stringify({ text, at: Date.now() })); },
     forgetLastWords() { try { localStorage.removeItem('lastWords'); } catch { /* nothing was kept */ } },

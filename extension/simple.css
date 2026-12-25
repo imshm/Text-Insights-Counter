@@ -101,7 +101,7 @@ textarea:focus-visible { border-color: var(--blue); outline: 1px solid var(--blu
 /* ---------------------------------------------------------------- buttons */
 
 .buttons { display: flex; gap: 10px; }
-.button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 8px; background: #2f74e6; color: #fff; font-weight: 600; font-size: 13px; line-height: 18px; cursor: pointer; transition: background-color 120ms; }
+.button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 8px; background: #2a6edd; color: #fff; font-weight: 600; font-size: 13px; line-height: 18px; cursor: pointer; transition: background-color 120ms; }
 .button:hover { background: #2a62c4; }
 .button .icon { width: 14px; height: 14px; }
 .button.is-quiet, .button.is-small { background: var(--quiet); color: var(--text); }

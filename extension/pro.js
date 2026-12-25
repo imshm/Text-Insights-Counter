@@ -117,7 +117,10 @@ export function createPro({ getText, replaceText, undo, say, recount }) {
 
   // -------------------------------------------------------------- saved texts
 
-  const readHistory = async () => (await chrome.storage.local.get('textHistory')).textHistory ?? [];
+  async function readHistory() {
+    const { textHistory } = await chrome.storage.local.get('textHistory');
+    return Array.isArray(textHistory) ? textHistory.filter((entry) => typeof entry?.text === 'string') : [];
+  }
 
   /** Entries of version 1.1.0 have a finished date text and numbers that were counted in the old way. */
   const dateOf = (entry) => (entry.savedAt ? new Date(entry.savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : entry.date ?? '');

@@ -4,12 +4,13 @@ import { showWords } from './lib/badge.js';
 
 const MENU = 'countSelectedText';
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason, previousVersion = '' }) => {
   // After an update the menu entry is still there, and creating it twice is an error.
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: MENU, title: 'Count selected text', contexts: ['selection'] });
   });
   showSavedText();
+  if (reason === 'update' && previousVersion.startsWith('1.')) stayLight();
 });
 
 chrome.runtime.onStartup.addListener(showSavedText);
@@ -38,6 +39,12 @@ async function readSelection(tabId, frameId = 0) {
   } catch {
     return ''; // Chrome's own pages, the Web Store, PDF files and frames of other websites stay closed.
   }
+}
+
+/** Version 1 was always light until somebody switched it. New installs follow the system, but nobody should be surprised by an update. */
+async function stayLight() {
+  const { theme, darkTheme } = await chrome.storage.local.get(['theme', 'darkTheme']);
+  if (theme === undefined && darkTheme === undefined) await chrome.storage.local.set({ theme: 'light' });
 }
 
 async function showSavedText() {
