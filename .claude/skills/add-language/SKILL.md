@@ -1,13 +1,13 @@
 ---
 name: add-language
-description: Use when the popup or the store page should get another language, or when somebody reports a wrong, clumsy or cut off text in one of the languages.
+description: Use when the popup, the store page or the website should get another language, or when somebody reports a wrong, clumsy or cut off text in one of the languages.
 ---
 
 # Languages
 
 The owner reads English and Hindi. **For every other language you are the last one who can find a mistake.** So a second agent, who did not translate, checks every text as a native editor: meaning, grammar, the same word for the same thing, length. Say in the end that no person has checked it.
 
-For a single wrong text: correct it, look whether the same word stands in other texts, in `store/languages.md` and in `_locales`, then go to "Then".
+For a single wrong text: correct it, look whether the same word stands in other texts, in `store/languages.md`, in `_locales` and in the website (`src/texts/<code>.ts`), then go to "Then".
 
 ## Files of a language
 
@@ -33,8 +33,19 @@ Four questions before you start:
 
 1. `pnpm test`. One browser test per language finds texts that do not fit.
 2. `pnpm look <code>` and open both pictures.
-3. The languages are listed by name. Go through these places by hand, a search misses the translated ones: `store/listing.md`, **every** description in `store/languages.md`, the headline of screenshot 4 in `tools/pictures.mjs`, and in the website the start page, support and terms.
+3. The languages are listed by name. Go through these places by hand, a search misses the translated ones: `store/listing.md`, **every** description in `store/languages.md`, the headline of screenshot 4 in `tools/pictures.mjs`, and `start.alwaysList` and the terms in **every** file of `src/texts/` in the website.
 4. `store/languages.md` gets the new description. It says the same as the English one, no fact more or less.
 5. `pnpm pictures` for screenshot 4. `pnpm sync` in the website when `sentences.js` changed.
-6. `CLAUDE.local.md`: which languages there are, and that this one was not checked by a person.
-7. Skill `release`, part 1. In the dashboard the owner has to choose the language and paste its description.
+6. The website, see below.
+7. `CLAUDE.local.md`: which languages there are, and that this one was not checked by a person.
+8. Skill `release`, part 1. In the dashboard the owner has to choose the language and paste its description.
+
+## The website
+
+It has the same languages as the extension, a test compares them. In `../textinsights-website`:
+
+1. `src/config/languages.ts`: one line. `region` writes the numbers, `also` is said to visitors whose browser speaks the language.
+2. `src/texts/<code>.ts`: a translation of `en.ts`, whose comments have the rules (lengths, the two examples, where a long word may break). Two lines in `src/texts/index.ts`. TypeScript and `tests/texts.spec.ts` say what is missing.
+3. A sample text in `TREES` in `tools/website-pictures.mjs` here, short enough for the text box. Then `pnpm pictures:website <code>` makes its five pictures, and `src/pictures/index.ts` gets six lines.
+4. The addresses, the menu, the sitemap and the browser tests come by themselves. `pnpm build && pnpm test` there.
+5. Look at the pages on a phone and on a laptop. Other letters than ours need a rule like the one for Hindi in `src/app/globals.css`, the pixel font does not have them.

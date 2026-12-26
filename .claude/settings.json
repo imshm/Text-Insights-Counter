@@ -10,6 +10,7 @@
       "Bash(pnpm live *)",
       "Bash(pnpm count *)",
       "Bash(pnpm pictures *)",
+      "Bash(pnpm pictures:website *)",
       "Bash(node --test *)",
       "Bash(git status *)",
       "Bash(git diff *)",

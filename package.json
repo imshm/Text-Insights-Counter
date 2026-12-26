@@ -11,6 +11,7 @@
     "look": "node tools/look.mjs",
     "icons": "node tools/icons.mjs",
     "pictures": "node tools/pictures.mjs",
+    "pictures:website": "node tools/website-pictures.mjs",
     "zip": "node tools/pack.mjs",
     "live": "node tools/live.mjs",
     "count": "node tools/count.mjs"

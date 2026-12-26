@@ -16,8 +16,8 @@ Three moments, often in three different chats. Find out first which one it is: `
 2. The owner changed something himself? `git status` and `git diff` first. Nothing there: stop and ask, a zip without the change helps nobody.
 3. The number. **No tag for the number in `manifest.json`: keep it.** It was never submitted, so the change goes into it. With a tag: `2.1.1` for a fix, `2.2.0` for something new, in `extension/manifest.json`, `package.json`, and in the title and the zip name in `store/listing.md`.
 4. `pnpm test`. Something visible changed: `pnpm look`, and open the pictures.
-5. Do the store pictures show the change? `pnpm pictures`, or `pnpm pictures --website` when the four popup pictures of the website change, too. Open them.
-6. Changed behaviour, permission or stored data: correct `store/listing.md`, every language in `store/languages.md`, and the privacy text in both places. **The store links to the live page `/privacy`**, so a change of that page has to be live before the upload, also when the rest of the website waits.
+5. Do the store pictures show the change? `pnpm pictures`. Do the popup pictures of the website, too? `pnpm pictures:website`, on the website's branch. Open them.
+6. Changed behaviour, permission or stored data: correct `store/listing.md`, every language in `store/languages.md`, `extension/privacy.html`, and the website in every language (`src/texts/`: start page, support, privacy). **The store links to the live page `/privacy`**, so a change of that page has to be live before the upload, also when the rest of the website waits.
 7. `lib/counting.js` or `lib/sentences.js` changed: `pnpm sync` in `../textinsights-website`, on the branch with the same name.
 8. Commit on the branch, then `pnpm zip` (it prints the commit), then `EXTENSION_DIR=dist/unpacked pnpm test:browser`.
 9. Write number and commit into `CLAUDE.local.md`. Give the owner the full path of the zip and short numbered steps for the dashboard, only what changed since the last tag: `git diff <last tag> -- store/ extension/manifest.json`.

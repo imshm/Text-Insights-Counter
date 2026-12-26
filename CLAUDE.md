@@ -22,7 +22,7 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - `pnpm test:unit` (2 seconds) and `pnpm test:browser` (the popup in both looks, about a minute), `pnpm test` runs both
 - `pnpm look` photographs the popup in both looks, light and dark, with and without PRO. `pnpm look de hi` for languages. **Open the pictures after every visible change**
 - `pnpm zip` makes `dist/text-insights-counter-<version>.zip`, `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in it
-- `pnpm pictures` makes the store pictures from the real popup, `--website` also those of the website
+- `pnpm pictures` makes the store pictures from the real popup, `pnpm pictures:website` those of the website in every language (`pnpm pictures:website de` for one)
 - `pnpm live` says which version people get from the store right now, `pnpm count < file.txt` counts a text with every version, `pnpm count 'one' 'two'` several. Never between double quotes, the shell changes `$5` and `` ` ``
 
 ## Rules
@@ -33,7 +33,7 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - **User text never goes into the page as HTML** and nothing may contact the internet. The rules in the manifest (`connect-src 'none'`) stay as they are.
 - **No new permission without the owner's yes.** One that shows a warning switches the extension off for everybody until they agree.
 - **What people saved has to survive an update**, also from 1.1.0: `darkTheme`, `proStatus`, `savedText`, `textHistory` with numbers as ids.
-- **Only true claims** in the store, on the website and in the privacy text. The privacy text exists twice: `extension/privacy.html` and the page `/privacy` of the website. Change both.
+- **Only true claims** in the store, on the website and in the privacy text. The privacy text exists twice: `extension/privacy.html` and the page `/privacy` of the website, there in every language. Change all of them.
 - Simple English in all texts, no long dashes.
 - The fonts of the new look only have the letters of Western Europe (`latin` in `tools/fonts.sh`), other letters come from the computer's own font.
 
