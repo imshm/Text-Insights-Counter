@@ -324,7 +324,7 @@ function wrappedBreaks(text, capitals) {
       const [sign = ''] = /[\p{L}\p{N}]/u.exec(following.slice(0, 5)) ?? [];
       const end = capitals ? line.slice(-12) : line.slice(-12).toLowerCase();
       if (GOES_ON.test(end) || (capitals && /\p{Ll}/u.test(sign))) proofs += 2;
-      else if ((capitals ? /\p{Lo}/u : /\p{L}/u).test(sign) && line.length >= 45) proofs += /^\p{Lo}/u.test(sign) && !/[।.!?…]\S*$/.test(line) && following.includes('।') ? 2 : 1;
+      else if ((capitals ? /\p{Lo}/u : /\p{L}/u).test(sign) && line.length >= 45) proofs += /^\p{Lo}/u.test(sign) && !/[।.!?…]/.test(line.slice(-3)) && following.includes('।') ? 2 : 1;
     }
     if (full.length < (block.length - 1) * 0.6) return;
     if (proofs < 2) { open.push(...full); return; }
