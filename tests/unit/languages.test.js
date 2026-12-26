@@ -97,6 +97,7 @@ describe('the language of a few words', () => {
   for (const [text, popup, expected] of [
     ['The dog and the cat are in the sun.', 'hi', 'en'], ['The dog and the cat are in the sun.', 'de', 'en'], ['Der Hund und die Katze', 'en', 'de'],
     ['La casa es muy grande', 'en', 'es'], ['यह किताब बहुत अच्छी है', 'en', 'hi'], ['hello world', 'de', 'de'], ['No me', 'en', 'en'], ['', 'fr', 'fr'],
+    ['Las Vegas trip', 'en', 'en'], ['La La Land', 'en', 'en'], ['Die hard', 'en', 'en'], ['On y va', 'en', 'fr'],
   ]) test(`${JSON.stringify(text)} in a popup in ${popup} is ${expected}`, () => assert.equal(languageByWords(wordFrequency(text), popup), expected));
 });
 

@@ -221,9 +221,10 @@ async function speak(chosen) {
 chooser.addEventListener('change', async () => {
   const choice = chooser.value;
   if (!takeBack) hideToast(); // it is in the old language, but nobody should lose an undo
+  await speak(choice);
+  if (chooser.value !== choice) return; // another one was chosen in the meantime
   // Whoever chooses the language of the browser wants no special choice, so the popup follows the browser again.
   keep({ language: choice === languageFor(null, chrome.i18n.getUILanguage()) ? null : choice });
-  await speak(choice);
   translateLook();
   count();
   await pro.translate();

@@ -120,6 +120,7 @@ test('choosing a language says so when it can not be kept', async ({ openPopup, 
   await expect(copyButton(page)).toHaveText((await textsOf('de')).copyStats);
   await page.waitForTimeout(300);
   await expect(page.locator('.toast-notification')).toHaveClass(/is-shown is-bad|is-bad is-shown/);
+  await expect(page.locator('.toast-notification')).toContainText((await textsOf('de')).storageFull);
 });
 
 test('choosing a language takes nothing away: the undo and the place in a long text stay', async ({ openPopup }) => {
@@ -135,6 +136,15 @@ test('choosing a language takes nothing away: the undo and the place in a long t
   await expect(copyButton(page)).toHaveText((await textsOf('fr')).copyStats);
   await page.locator('.toast-notification button').click();
   await expect(box).toHaveValue(long);
+});
+
+test('two languages chosen quickly: the last one is shown and kept', async ({ openPopup, worker }) => {
+  const page = await openPopup({}, browserIn('en-US'));
+  await chooser(page).evaluate((menu) => { for (const code of ['de', 'fr', 'hi']) { menu.value = code; menu.dispatchEvent(new Event('change', { bubbles: true })); } });
+  await expect(copyButton(page)).toHaveText((await textsOf('hi')).copyStats);
+  await expect.poll(() => worker.evaluate(async () => (await chrome.storage.local.get('language')).language ?? null)).toBe('hi');
+  await page.waitForTimeout(200);
+  expect(await worker.evaluate(async () => (await chrome.storage.local.get('language')).language)).toBe('hi');
 });
 
 test('dates in English follow the region of the browser', async ({ openPopup }) => {

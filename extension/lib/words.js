@@ -27,12 +27,12 @@ const FRENCH_START = /^(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)'(?=\p{L})(?!
  * @param {string} popup The language of the popup. It stays, when no other one has more of its words in the text.
  */
 export function languageByWords(words, popup) {
+  const hits = (/** @type {string} */ language) => [...words.keys()].filter((word) => common.get(language)?.has(word)).length;
   let best = popup;
-  let most = 0;
-  for (const language of [popup, ...common.keys()]) {
-    let hits = 0;
-    for (const [word, count] of words) if (common.get(language)?.has(word)) hits += count;
-    if (hits > most) [best, most] = [language, hits];
+  let most = Math.max(1, hits(popup)); // one word alone says nothing: Las Vegas, Die hard
+  for (const language of common.keys()) {
+    const found = hits(language);
+    if (found > most) [best, most] = [language, found];
   }
   return best;
 }

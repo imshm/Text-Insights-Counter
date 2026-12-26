@@ -8,7 +8,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { countText } from '../extension/lib/counting.js';
 
-const texts = process.argv.length > 2 ? process.argv.slice(2) : [readFileSync(0, 'utf8').replace(/\n$/, '')];
+/** A text box makes one sign out of the line breaks of Windows. */
+const asInBox = (all) => all.replace(/\r\n?/g, '\n');
+const texts = process.argv.length > 2 ? process.argv.slice(2).map(asInBox) : [asInBox(readFileSync(0, 'utf8')).replace(/\n$/, '')];
 const git = (...args) => execFileSync('git', args, { cwd: path.join(import.meta.dirname, '..'), encoding: 'utf8' });
 
 /** Version 1.1.0 had no file of its own for this. */
