@@ -18,7 +18,7 @@ Three moments, often in three different chats. Find out first which one it is: `
 4. `pnpm test`. Something visible changed: `pnpm look`, and open the pictures.
 5. Do the store pictures show the change? `pnpm pictures`, or `pnpm pictures --website` when the four popup pictures of the website change, too. Open them.
 6. Changed behaviour, permission or stored data: correct `store/listing.md`, every language in `store/languages.md`, and the privacy text in both places.
-7. `lib/counting.js` changed: `pnpm sync` in `../textinsights-website`, on the branch with the same name.
+7. `lib/counting.js` or `lib/sentences.js` changed: `pnpm sync` in `../textinsights-website`, on the branch with the same name.
 8. Commit on the branch, then `pnpm zip` (it prints the commit), then `EXTENSION_DIR=dist/unpacked pnpm test:browser`.
 9. Write number and commit into `CLAUDE.local.md`. Give the owner the full path of the zip and short numbered steps for the dashboard, only what changed since the last tag: `git diff <last tag> -- store/ extension/manifest.json`.
 
@@ -32,7 +32,7 @@ Three moments, often in three different chats. Find out first which one it is: `
 
 1. `pnpm live` has to show the new number. If not, stop and say so. Is there no tag for it yet, then do part 2 first.
 2. Open the store page and compare it with `store/listing.md`, and with `?hl=` and every language in `store/languages.md`. Report what is missing. The owner has to paste it, and a change of the texts needs a new review.
-3. Website: merge the waiting branch into `main` first, then set `IN_STORE` to `true` in `src/config/links.ts`. `pnpm build && pnpm test`.
+3. Website, on `main`: is there a branch **for exactly this version**, then merge it. The branch of a later version stays where it is, or the website promises what nobody can install yet. Then `IN_STORE` has to be `true` in `src/config/links.ts`. `pnpm build && pnpm test`. On `main` the test accepts the counting code of a submitted version (by its tag), so no `pnpm sync` there.
 4. Ask for the yes, then push the website's `main`. Vercel puts it live in about a minute. Check it: `SITE_URL=https://textinsights.imshyam.in pnpm test`.
 5. Remind the owner of imshyam.in: it shows a picture of the popup (`store/popup-for-portfolio.png` is the new one) and names a version. That is another repository, do not change it from here.
 6. Update `CLAUDE.local.md`.

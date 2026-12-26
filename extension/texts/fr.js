@@ -112,7 +112,7 @@ export default {
   noTexts: 'Pas encore de textes enregistrés. Ils restent sur cet ordinateur.',
   oneWord: '{count} mot',
   manyWords: '{count} mots',
-  saveText: 'Enregistrer ce texte',
+  saveText: 'Enregistrer',
   compareTwo: 'Comparer deux',
   textSaved: 'Texte enregistré',
   notSaved: 'Non enregistré. Le stockage du navigateur est trop petit pour ce texte.',

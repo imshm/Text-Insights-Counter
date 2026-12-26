@@ -16,19 +16,25 @@ For a single wrong text: correct it, look whether the same word stands in other 
 | `extension/lib/languages.js` | Its own name, and the entry of the right-click menu |
 | `extension/texts/<code>.js` | All texts, same keys and same comments as `en.js`. The room for each is in `ROOM` in `tests/unit/languages.test.js` |
 | `extension/_locales/<folder>/messages.json` | Name (always the same) and summary, at most 132 characters. Chrome wants `pt_BR` and not `pt`: then also `FOLDER` in the test |
-| `extension/lib/words.js` | 80 to 130 common words without a meaning of their own |
-| `extension/lib/counting.js` | Short forms after which a sentence goes on. **All languages share these lists**, so leave out what is a normal word somewhere else (`gem`, `out`, `art`), and add a sentence to `tests/unit/counting.test.js` that proves it |
+| `extension/lib/words.js` | 80 to 130 common words without a meaning of their own. They also tell the language of a short text |
+| `extension/lib/sentences.js` | Short forms after which a sentence goes on. **All languages share these lists**, so leave out what is a normal word somewhere else (`gem`, `out`, `art`), and add a sentence to `tests/unit/counting.test.js` that proves it |
 | `tests/unit/sentences.json` | 14 real sentences with the right numbers, counted by hand before the code runs |
+| `tests/unit/everyday/<code>.json` | About 70 everyday texts, written and counted by an agent that has not seen the code |
 | `tests/unit/languages.test.js` | Its codes in the table "the language to use" (`it-IT`, `it-CH`) |
 
-Does the language join words with an apostrophe (l'acqua)? French does it with `FRENCH_START` in `words.js` **and** in `filters.js`, and both ask for `language === 'fr'`. A new pattern has to go into both, with a test in `tests/browser/language.spec.js`. Does it write from right to left? The styles are not made for that yet, talk to the owner first.
+Four questions before you start:
+
+- **Does it join words with an apostrophe** (l'acqua)? French does it with `FRENCH_START` in `words.js` **and** in `filters.js`, and both ask for `language === 'fr'`. A new pattern has to go into both, with tests in `languages.test.js` and `filters.test.js`. The sentences need nothing, `l'art. 3` works in every language.
+- **Does it need more than two forms of a word behind a number** (Polish, Russian, Czech, Arabic)? `howManyWords` in `lib/texts.js` only knows one and many. Extend it first.
+- **Has it letters beyond Western Europe** (ę, ł, ş, ğ, ř)? Add them to `latin` in `tools/fonts.sh` and run it, or single letters in a word come from another font. No test finds that.
+- **Does it write from right to left?** The styles are not made for that yet, talk to the owner first.
 
 ## Then
 
 1. `pnpm test`. One browser test per language finds texts that do not fit.
-2. `pnpm look <code>` and open both pictures. The pixel fonts have Latin letters only, others use the normal font.
+2. `pnpm look <code>` and open both pictures.
 3. The languages are listed by name. Go through these places by hand, a search misses the translated ones: `store/listing.md`, **every** description in `store/languages.md`, the headline of screenshot 4 in `tools/pictures.mjs`, and in the website the start page, support and terms.
 4. `store/languages.md` gets the new description. It says the same as the English one, no fact more or less.
-5. `pnpm pictures` for screenshot 4. `pnpm sync` in the website when `counting.js` changed.
+5. `pnpm pictures` for screenshot 4. `pnpm sync` in the website when `sentences.js` changed.
 6. `CLAUDE.local.md`: which languages there are, and that this one was not checked by a person.
 7. Skill `release`, part 1. In the dashboard the owner has to choose the language and paste its description.

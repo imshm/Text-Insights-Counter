@@ -177,6 +177,8 @@ for (const code of Object.keys(LANGUAGES)) {
     }));
     for (const place of ['.history-meta', '.count-name', '.button > span']) for (const { text, lines } of await textBox(place)) expect(lines, `lines of ${text}`).toBe(1);
     for (const { text, room } of await textBox('.count-name')) expect(room, `room behind ${text}`).toBeGreaterThanOrEqual(3);
+    const rows = await page.locator('.buttons').evaluateAll((all) => all.map((row) => [row.textContent.trim().replace(/\s+/g, ' '), new Set([...row.children].map((one) => one.offsetTop)).size]));
+    for (const [names, lines] of rows) expect(lines, `rows of the buttons ${names}`).toBe(1);
     // Neighbours in one line must not touch each other.
     for (const row of ['.top', '.foot']) {
       const edges = await page.locator(`${row} > :visible`).evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, right }) => [left, right]).sort((a, b) => a[0] - b[0]));

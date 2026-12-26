@@ -11,10 +11,10 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 | `extension/` | The extension. Load it unpacked from here, and only this folder goes into the zip |
 | `extension/startup.js` | Runs before the first frame: look, theme, the saved text |
 | `extension/popup.js`, `pro.js` | The text box and the numbers, and everything behind the PRO switch |
-| `extension/lib/counting.js` | Counts. No browser code in it, the website uses the same file |
+| `extension/lib/counting.js`, `sentences.js` | Count. No browser code in them, the website uses copies of both |
 | `extension/texts/<language>.js`, `lib/languages.js`, `_locales/` | All texts, the list of languages, name and summary for Chrome |
 | `store/` | Texts and pictures for the store. Never part of the zip |
-| `tests/unit`, `tests/browser` | Node's own test runner, and Playwright with the real extension |
+| `tests/unit`, `tests/browser` | Node's own test runner, and Playwright with the real extension. `tests/unit/everyday/` has 800 texts in six languages with the right numbers |
 
 ## Commands
 
@@ -23,7 +23,7 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - `pnpm look` photographs the popup in both looks, light and dark, with and without PRO. `pnpm look de hi` for languages. **Open the pictures after every visible change**
 - `pnpm zip` makes `dist/text-insights-counter-<version>.zip`, `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in it
 - `pnpm pictures` makes the store pictures from the real popup, `--website` also those of the website
-- `pnpm live` says which version people get from the store right now, `pnpm count "text"` counts a text with every version
+- `pnpm live` says which version people get from the store right now, `pnpm count < file.txt` counts a text with every version. Put the text into a file, a shell changes `$5`, `` ` `` and quotes
 
 ## Rules
 
@@ -34,7 +34,8 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - **No new permission without the owner's yes.** One that shows a warning switches the extension off for everybody until they agree.
 - **What people saved has to survive an update**, also from 1.1.0: `darkTheme`, `proStatus`, `savedText`, `textHistory` with numbers as ids.
 - **Only true claims** in the store, on the website and in the privacy text. The privacy text exists twice: `extension/privacy.html` and the page `/privacy` of the website. Change both.
-- Simple English in all texts, no long dashes. Pixel fonts have Latin letters only.
+- Simple English in all texts, no long dashes.
+- The fonts of the new look only have the letters of Western Europe (`latin` in `tools/fonts.sh`), other letters come from the computer's own font.
 
 ## Good to know
 
@@ -42,7 +43,8 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - Playwright does not list the real toolbar popup as a page. `tests/browser/right-click.spec.js` shows how to open it and look into it.
 - Chrome closes the popup without waiting for `chrome.storage`. That is why the last words also go into `localStorage` (`keepLastWords`).
 - `chrome.i18n` only knows the language of the browser, so the popup has its own small text module (`lib/texts.js`).
-- `Intl.Segmenter` counts characters, and words in scripts without spaces. It is not used for sentences: it only splits before a capital letter.
+- `Intl.Segmenter` counts characters, and words in scripts without spaces. It is not used for sentences: it knows neither "Dr. Smith" nor a list, and after a full stop it wants a capital letter.
+- `chrome.i18n.detectLanguage` needs about 40 letters. For fewer the common words in `lib/words.js` decide.
 
 ## Git and releases
 
