@@ -113,7 +113,7 @@ export default {
   oneWord: '{count} mot',
   manyWords: '{count} mots',
   saveText: 'Enregistrer ce texte',
-  compareTwo: 'Comparer deux textes',
+  compareTwo: 'Comparer deux',
   textSaved: 'Texte enregistré',
   notSaved: 'Non enregistré. Le stockage du navigateur est trop petit pour ce texte.',
   useText: 'Mettre ce texte dans la zone de texte',

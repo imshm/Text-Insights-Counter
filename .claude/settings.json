@@ -8,6 +8,7 @@
       "Bash(pnpm look *)",
       "Bash(pnpm zip *)",
       "Bash(pnpm live *)",
+      "Bash(pnpm count *)",
       "Bash(pnpm pictures *)",
       "Bash(node --test *)",
       "Bash(git status *)",

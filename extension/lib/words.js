@@ -16,9 +16,26 @@ export const COMMON_WORDS = {
 
 const common = new Map(Object.entries(COMMON_WORDS).map(([language, words]) => [language, new Set(words)]));
 common.get('en').add("won't").add("shan't").add("ain't");
+common.get('fr').add("c'est-à-dire").add("qu'est-ce");
 
-/** The French l'eau is one word, but the word that counts is eau. */
-export const FRENCH_START = /^(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)'(?=\p{L})/u;
+/** The French l'eau is one word, but the word that counts is eau. Not in c'est-à-dire and qu'est-ce. */
+const FRENCH_START = /^(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)'(?=\p{L})(?!est-)/u;
+
+/**
+ * The language whose common words are in the text most often. For the few words that are not enough for the browser.
+ * @param {Map<string, number>} words
+ * @param {string} popup The language of the popup. It stays, when no other one has more of its words in the text.
+ */
+export function languageByWords(words, popup) {
+  let best = popup;
+  let most = 0;
+  for (const language of [popup, ...common.keys()]) {
+    let hits = 0;
+    for (const [word, count] of words) if (common.get(language)?.has(word)) hits += count;
+    if (hits > most) [best, most] = [language, hits];
+  }
+  return best;
+}
 
 /**
  * The words that say something about the text: no "the" and "and", no numbers alone, no web addresses.
@@ -42,6 +59,6 @@ export function topWords(text, words = wordFrequency(text), language = 'en') {
 
 /** A word the way it stands in the text: Haus and not haus, when it is never there in small letters. @param {string} word @param {string} text */
 export function asWritten(word, text) {
-  const pattern = `(?<![\\p{L}\\p{M}\\p{N}])${word.replace(/[\^$.*+?()[\]{}|/]/g, '\\$&').replaceAll("'", "['’]")}(?![\\p{L}\\p{M}\\p{N}])`;
+  const pattern = `(?<![\\p{L}\\p{M}\\p{N}])${word.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&').replaceAll("'", "['’]")}(?![\\p{L}\\p{M}\\p{N}])`;
   return new RegExp(pattern, 'u').exec(text)?.[0] ?? new RegExp(pattern, 'iu').exec(text)?.[0] ?? word;
 }

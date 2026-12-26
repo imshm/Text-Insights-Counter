@@ -17,4 +17,7 @@ cpSync(path.join(root, 'extension'), path.join(dist, 'unpacked'), { recursive: t
 // -X leaves out what only a Mac wants to know about the files
 execFileSync('zip', ['-r', '-X', '-9', '-q', zip, '.'], { cwd: path.join(dist, 'unpacked') });
 console.log(execFileSync('unzip', ['-l', zip], { encoding: 'utf8' }));
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+const open = git('status', '--porcelain', '--', 'extension');
 console.log(zip);
+console.log(open ? `NOT FROM A COMMIT. These changes are in the zip but not in git:\n${open}` : `Made from commit ${git('rev-parse', '--short', 'HEAD')}.`);

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { countText } from '../../extension/lib/counting.js';
+import { countText, wordFrequency } from '../../extension/lib/counting.js';
 import { LANGUAGES, languageFor } from '../../extension/lib/languages.js';
-import { COMMON_WORDS } from '../../extension/lib/words.js';
+import { asWritten, COMMON_WORDS, languageByWords, topWords } from '../../extension/lib/words.js';
 import english from '../../extension/texts/en.js';
 
 const dir = path.join(import.meta.dirname, '../../extension');
@@ -91,6 +91,28 @@ describe('the language to use', () => {
     [undefined, 'es-419', 'es'], [undefined, 'de_AT', 'de'], [undefined, 'ja', 'en'], [undefined, '', 'en'], [undefined, 'fil', 'en'],
     ['de', 'en-US', 'de'], ['en', 'hi', 'en'], [null, 'fr-CA', 'fr'], ['klingon', 'es', 'es'], [{}, 'hi', 'hi'], ['toString', 'en', 'en'],
   ]) test(`${JSON.stringify(chosen)} in a browser in ${JSON.stringify(browser)} is ${expected}`, () => assert.equal(languageFor(chosen, browser), expected));
+});
+
+describe('the language of a few words', () => {
+  for (const [text, popup, expected] of [
+    ['The dog and the cat are in the sun.', 'hi', 'en'], ['The dog and the cat are in the sun.', 'de', 'en'], ['Der Hund und die Katze', 'en', 'de'],
+    ['La casa es muy grande', 'en', 'es'], ['यह किताब बहुत अच्छी है', 'en', 'hi'], ['hello world', 'de', 'de'], ['No me', 'en', 'en'], ['', 'fr', 'fr'],
+  ]) test(`${JSON.stringify(text)} in a popup in ${popup} is ${expected}`, () => assert.equal(languageByWords(wordFrequency(text), popup), expected));
+});
+
+describe('the most used words', () => {
+  test('any sign can stand inside a word', () => {
+    for (const sign of String.raw`\^$.*+?()[]{}|/-_#&@%=~"<>:;,!'’` + '`') {
+      const text = `Look at Users${sign}Name now`;
+      for (const { item } of topWords(text)) assert.ok(text.includes(asWritten(item, text)), `${sign} gives ${item}`);
+    }
+    const file = String.raw`Open C:\Users\me\notes.txt please`;
+    assert.equal(asWritten(String.raw`c:\users\me\notes.txt`, file), String.raw`C:\Users\me\notes.txt`);
+  });
+  test('French: the article goes, fixed expressions are common words', () => {
+    const words = topWords(...['L’école, c’est-à-dire l’école. Qu’est-ce que c’est ?'].flatMap((text) => [text, wordFrequency(text)]), 'fr');
+    assert.deepEqual(words, [{ item: 'école', count: 2 }]);
+  });
 });
 
 describe('the popup page', () => {

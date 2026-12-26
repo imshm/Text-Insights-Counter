@@ -3,7 +3,7 @@ import { characterFrequency, countText, findHtml, readability, readingSeconds, w
 import { filterText } from './lib/filters.js';
 import { withoutHtml } from './lib/html.js';
 import { dateAndTime, decimal, howManyWords, languageNow, number, percent, t } from './lib/texts.js';
-import { asWritten, topWords } from './lib/words.js';
+import { asWritten, languageByWords, topWords } from './lib/words.js';
 
 const HOW_MANY_TEXTS = 5;
 const HOW_MANY_ROWS = 10;
@@ -31,16 +31,17 @@ function icon(name) {
   return svg;
 }
 
-/** The language a text is written in, as far as the browser can tell. A short text counts as written in the language of the popup. */
-async function languageOf(text) {
+/**
+ * The language a text is written in. The browser can tell it for a longer text, a few words are looked up in the lists of common words.
+ * @param {string} text @param {Map<string, number>} words
+ */
+async function languageOf(text, words) {
   const sample = text.slice(0, 4000);
-  if ((sample.match(/\p{L}/gu)?.length ?? 0) < 40) return languageNow();
-  try {
-    const { isReliable, languages: [first] } = await chrome.i18n.detectLanguage(sample);
-    return isReliable && first?.percentage >= 60 ? first.language.split('-')[0] : languageNow();
-  } catch {
-    return languageNow();
+  if ((sample.match(/\p{L}/gu)?.length ?? 0) >= 40) {
+    const { isReliable, languages: [first] = [] } = await chrome.i18n.detectLanguage(sample).catch(() => ({}));
+    if (isReliable && first?.percentage >= 60) return first.language.split('-')[0];
   }
+  return languageByWords(words, languageNow());
 }
 
 /** `getText` gives the text in the box right now. What is on the screen can be a moment older. */
@@ -62,9 +63,9 @@ export function createPro({ getText, replaceText, resetFilters, say, keep, recou
   async function show(text, counted, counts) {
     showing += 1;
     const mine = showing;
-    const language = await languageOf(counted);
-    if (mine !== showing) return; // a newer text came in while the browser looked at this one
     const words = wordFrequency(counted);
+    const language = await languageOf(counted, words);
+    if (mine !== showing) return; // a newer text came in while the browser looked at this one
     now = { counted, counts, frequency: { words: topWords(counted, words, language), ...characterFrequency(counted) } };
     showReadingTime();
     // The formulas are made for English. For another language they would only give a wrong number.
@@ -255,7 +256,7 @@ export function createPro({ getText, replaceText, resetFilters, say, keep, recou
   find('#apply-filters-btn').addEventListener('click', async () => {
     const [punctuation, numbers, commonWords] = chips.map((chip) => chip.checked);
     const text = getText();
-    const language = await languageOf(text);
+    const language = await languageOf(text, wordFrequency(text));
     if (text !== getText()) return; // somebody typed on in the meantime
     if (!replaceText(filterText(text, { punctuation, numbers, commonWords }, language), t('filtersApplied'), 'filter')) say(t('nothingToFilter'));
   });

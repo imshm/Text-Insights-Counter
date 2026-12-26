@@ -12,7 +12,8 @@
     "icons": "node tools/icons.mjs",
     "pictures": "node tools/pictures.mjs",
     "zip": "node tools/pack.mjs",
-    "live": "node tools/live.mjs"
+    "live": "node tools/live.mjs",
+    "count": "node tools/count.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

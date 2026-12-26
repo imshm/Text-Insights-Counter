@@ -7,10 +7,15 @@ const BEFORE = String.raw`(?<![\p{L}\p{M}\p{N}]['’.-]?)`;
 const AFTER = String.raw`(?!['’.-]?[\p{L}\p{M}\p{N}])`;
 /** The English words also go with their short forms: do, don't, it's, I'm. */
 const common = new Map(Object.entries(COMMON_WORDS).map(([language, words]) => [language, new RegExp(
-  BEFORE + (language === 'en' ? String.raw`(?:won['’]t|(?:${words.join('|')})(?:n['’]t|['’](?:s|m|d|t|re|ve|ll))?)` : `(?:${words.join('|')})`) + AFTER,
+  BEFORE + ({
+    en: String.raw`(?:won['’]t|(?:${words.join('|')})(?:n['’]t|['’](?:s|m|d|t|re|ve|ll))?)`,
+    fr: `(?:c['’]est-à-dire|qu['’]est-ce|${words.join('|')})`,
+  }[language] ?? `(?:${words.join('|')})`) + AFTER,
   'giu',
 )]));
-const FRENCH_START = new RegExp(String.raw`${BEFORE}(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)['’](?=\p{L})`, 'giu');
+/** The French l'eau becomes eau. L'Oréal and D'Artagnan are names, and c'est-à-dire is one of the common words. */
+const FRENCH_START = new RegExp(String.raw`${BEFORE}(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)['’](?=\p{L})(?!est-)`, 'giu');
+const NAME = /^\p{Lu}[^]*\p{Lu}$/u;
 const NUMBER = /\p{N}+(?:[.,:]\p{N}+)*/gu;
 const MARKS = /[\p{P}$^=`~+<>|]+/gu;
 
@@ -24,7 +29,7 @@ export function filterText(text, { punctuation = false, numbers = false, commonW
   let result = text;
   if (commonWords) {
     const mixed = /\p{Ll}/u.test(text);
-    if (language === 'fr') result = result.replace(FRENCH_START, '');
+    if (language === 'fr') result = result.replace(FRENCH_START, (start, at, whole) => (mixed && NAME.test(start + whole[at + start.length]) ? start : ''));
     result = result.replace(common.get(language) ?? common.get('en'), (word) => (mixed && NAMES_IN_CAPITALS.test(word) ? word : ''));
   }
   if (numbers) result = result.replace(NUMBER, '');

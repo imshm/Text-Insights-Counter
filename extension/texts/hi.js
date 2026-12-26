@@ -29,7 +29,7 @@ export default {
   characters: 'कैरेक्टर',
   words: 'शब्द',
   sentences: 'वाक्य',
-  whitespace: 'खाली जगह',
+  whitespace: 'स्पेस',
   paragraphs: 'पैराग्राफ़',
   noSpaces: 'बिना स्पेस',
   charactersNoSpaces: 'स्पेस के बिना कैरेक्टर',

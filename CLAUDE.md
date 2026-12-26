@@ -18,15 +18,16 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 
 ## Commands
 
+- `pnpm install` once in a new copy of the folder. The packages are only for the tests and tools
 - `pnpm test:unit` (2 seconds) and `pnpm test:browser` (the popup in both looks, about a minute), `pnpm test` runs both
 - `pnpm look` photographs the popup in both looks, light and dark, with and without PRO. `pnpm look de hi` for languages. **Open the pictures after every visible change**
 - `pnpm zip` makes `dist/text-insights-counter-<version>.zip`, `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in it
 - `pnpm pictures` makes the store pictures from the real popup, `--website` also those of the website
-- `pnpm live` says which version people get from the store right now
+- `pnpm live` says which version people get from the store right now, `pnpm count "text"` counts a text with every version
 
 ## Rules
 
-- **A bug gets a failing test first**, then the fix.
+- **A bug gets a failing test first**, then the fix. Is the fix already there, then write the test now and show that it fails with the old file (`git show HEAD:<file>`).
 - **The simple look is the default for everybody.** People know it from version 1.1.0. One button switches to the new look. Both are the same page and the same code: `simple.css` or `look.css` with `new.css`, and the list `PLACES` in `popup.js` for the order of the blocks. Every change has to work in both.
 - **No text in the code.** Every text of the popup is in `extension/texts/`, in all languages. Tests check that none is missing and that it fits.
 - **User text never goes into the page as HTML** and nothing may contact the internet. The rules in the manifest (`connect-src 'none'`) stay as they are.
@@ -46,5 +47,5 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 ## Git and releases
 
 - Work on a branch with the name of the next version (`v2.1`). `main` is the version that was submitted last. **Never push to `main` without the owner's yes.**
-- A tag `vX.Y.Z` means: this was submitted to the store. A number with a tag is used up.
+- A tag `vX.Y.Z` means: this was submitted to the store. A number with a tag is used up. Has the number in `manifest.json` no tag, then it was not submitted yet, and every change still goes into it.
 - The skills `release`, `add-language` and `fix-counting` have the steps for the usual jobs.

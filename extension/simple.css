@@ -86,14 +86,14 @@ textarea:focus-visible { border-color: var(--blue); outline: 1px solid var(--blu
 /* ---------------------------------------------------------------- the numbers */
 
 .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.count { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 12px; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 2px 5px #0000000d; background: var(--card); color: inherit; text-align: left; cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+.count { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 8px 11px 12px; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 2px 5px #0000000d; background: var(--card); color: inherit; text-align: left; cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
 .count:hover { box-shadow: 0 4px 8px #0000001a; transform: translateY(-2px); }
 .count-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--own, var(--blue)) 12%, transparent); color: var(--own, var(--blue)); }
 #word-count, #char-nospace-count { --own: var(--green); }
 #sentence-count { --own: var(--red); }
 #para-count { --own: var(--yellow); }
 .count-text { display: grid; gap: 3px; min-width: 0; }
-.count-name { font-weight: 500; line-height: 18px; white-space: nowrap; }
+.count-name { font-weight: 500; line-height: 18px; }
 .count-value { width: fit-content; background: linear-gradient(90deg, var(--blue), var(--green)); background-clip: text; color: transparent; font-weight: 700; font-size: min(20px, calc(98px / var(--digits, 1))); line-height: 24px; white-space: nowrap; }
 .is-copied .count-name { color: var(--more); }
 .numbers-note { grid-column: 1 / -1; color: var(--soft); font-size: 12px; text-align: center; }
@@ -122,7 +122,7 @@ textarea:focus-visible { border-color: var(--blue); outline: 1px solid var(--blu
 .pro > section { display: grid; gap: 11px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 2px 5px #0000000d; background: var(--card); }
 
 .reading-time-value { color: var(--blue-text); font-weight: 700; font-size: 17px; }
-.choices { display: flex; gap: 6px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; } /* wraps only with the wide fonts of some Linux systems */
 .choices label { position: relative; flex: 1 1 auto; border: 1px solid var(--edge); border-radius: 6px; background: var(--page); text-align: center; cursor: pointer; }
 .choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .choices label > span { display: block; padding: 6px 4px; font-weight: 600; font-size: 13px; line-height: 17px; }

@@ -81,6 +81,18 @@ test('puts the words of the selected text on the icon', async ({ context, worker
   await expect.poll(() => worker.evaluate(() => chrome.action.getBadgeText({}))).toBe('10');
 });
 
+test('the menu entry is there after an update, also when the storage can not be read', async ({ worker }) => {
+  const made = await worker.evaluate(async () => {
+    const titles = [];
+    chrome.contextMenus.create = ({ title }) => titles.push(title);
+    chrome.storage.local.get = () => Promise.reject(new Error('broken on purpose'));
+    chrome.runtime.onInstalled.dispatch({ reason: 'update', previousVersion: '2.0.0' });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return titles;
+  });
+  expect(made).toEqual(['Count selected text']);
+});
+
 test('works in a tab that was open before the install', async ({ site }) => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',

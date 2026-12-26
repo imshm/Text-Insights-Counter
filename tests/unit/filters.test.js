@@ -24,6 +24,11 @@ describe('common words', () => {
   test('but not in a text that is all in capital letters', () => assert.equal(clean('IT IS THE END'), 'END'));
   test('a.m. and i.e. stay in one piece', () => assert.equal(clean('It is 5 a.m. now, i.e. early.'), '5 a.m. now, i.e. early.'));
   test('parts of other words stay', () => assert.equal(clean('Theory of islands'), 'Theory islands'));
+  test('French names stay whole, fixed expressions go', () => {
+    const french = (text) => filterText(text, { commonWords: true }, 'fr');
+    assert.equal(french('J’ai vu D’Artagnan et L’Oréal près de l’école.'), 'vu D’Artagnan L’Oréal près école.');
+    assert.equal(french('Un chat, c’est-à-dire un animal. Qu’est-ce que tu manges ?'), 'chat, animal. manges?');
+  });
 });
 
 test('line breaks stay, so the paragraphs stay', () => {

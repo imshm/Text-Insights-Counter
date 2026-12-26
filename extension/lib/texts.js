@@ -18,8 +18,8 @@ export async function useLanguage(chosen) {
   const own = wanted === 'en' ? english : (await import(`../texts/${wanted}.js`)).default;
   if (wanted !== language) return; // somebody chose again in the meantime
   texts = own;
-  // de-AT writes some numbers in another way than de, so the region of the browser counts when the language is the same.
-  locale = language === 'en' ? 'en-US' : browser.toLowerCase().startsWith(language) ? browser.replace('_', '-') : language;
+  // de-AT writes some numbers in another way than de, and en-GB the date, so the region of the browser counts when the language is the same.
+  locale = browser.toLowerCase().startsWith(language) ? browser.replace('_', '-') : language;
   plural = new Intl.PluralRules(locale);
 }
 
@@ -42,7 +42,7 @@ export const number = (value) => value.toLocaleString(locale);
 export const decimal = (value) => value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** @param {number} share */
 export const percent = (share) => (share > 0 && share < 0.01 ? '<' : '') + Math.max(share, share > 0 ? 0.01 : 0).toLocaleString(locale, { style: 'percent' });
-/** @param {number} time */
-export const dateAndTime = (time) => new Date(time).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+/** In Portuguese the longer date is so long that the line breaks: 26 de dez. de 2026. @param {number} time */
+export const dateAndTime = (time) => new Date(time).toLocaleString(locale, { dateStyle: language === 'pt' ? 'short' : 'medium', timeStyle: 'short' });
 /** @param {number} count */
 export const howManyWords = (count) => t(plural.select(count) === 'one' ? 'oneWord' : 'manyWords', { count: number(count) });

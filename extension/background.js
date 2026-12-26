@@ -22,7 +22,7 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.storage.local.onChanged.addListener(({ language }) => { if (language) translateMenu(); });
 
 async function menuTitle() {
-  const { language } = await chrome.storage.local.get('language');
+  const { language } = await chrome.storage.local.get('language').catch(() => ({}));
   return LANGUAGES[languageFor(language, chrome.i18n.getUILanguage())].menu;
 }
 

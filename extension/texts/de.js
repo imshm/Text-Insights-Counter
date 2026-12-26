@@ -32,7 +32,7 @@ export default {
   whitespace: 'Leerraum',
   paragraphs: 'Absätze',
   noSpaces: 'Ohne Leerraum',
-  charactersNoSpaces: 'Zeichen ohne Leerzeichen',
+  charactersNoSpaces: 'Zeichen ohne Leerraum',
   withoutHtml: 'Ohne HTML',
   copyNumber: 'Diese Zahl kopieren',
   copied: 'Kopiert',

@@ -103,11 +103,51 @@ test('filters take the common words of the language of the text', async ({ openP
   await expect(page.locator('#text-input')).toHaveValue('maison père rue école, belle maison grand jardin.');
 });
 
+test('a few English words are English in every popup', async ({ openPopup }) => {
+  const page = await openPopup({ ...PRO, language: 'hi', savedText: 'The dog and the cat are in the sun.' });
+  await expect(page.locator('#flesch-score')).toHaveText(/^\d+$/);
+  await expect(page.locator('.top-character .character')).toHaveText(['dog', 'cat', 'sun']);
+  await page.locator('#filter-stopwords').check({ force: true });
+  await page.locator('#apply-filters-btn').click();
+  await expect(page.locator('#text-input')).toHaveValue('dog cat sun.');
+});
+
+test('choosing a language says so when it can not be kept', async ({ openPopup, worker }) => {
+  const page = await openPopup({}, browserIn('ja'));
+  // The key and the quotes of the filler take 8 bytes, so 5 are left.
+  await worker.evaluate(async () => chrome.storage.local.set({ filler: 'x'.repeat(chrome.storage.local.QUOTA_BYTES - 13 - (await chrome.storage.local.getBytesInUse())) }));
+  await chooser(page).selectOption('de');
+  await expect(copyButton(page)).toHaveText((await textsOf('de')).copyStats);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.toast-notification')).toHaveClass(/is-shown is-bad|is-bad is-shown/);
+});
+
+test('choosing a language takes nothing away: the undo and the place in a long text stay', async ({ openPopup }) => {
+  const long = Array.from({ length: 200 }, (_, i) => `line ${i}`).join('\n');
+  const page = await openPopup({ savedText: long }, browserIn('en-US'));
+  const box = page.locator('#text-input');
+  await box.evaluate((area) => { area.scrollTop = 900; });
+  await chooser(page).selectOption('es');
+  await expect(copyButton(page)).toHaveText((await textsOf('es')).copyStats);
+  expect(await box.evaluate((area) => area.scrollTop)).toBe(900);
+  await page.locator('#clear-btn').click();
+  await chooser(page).selectOption('fr');
+  await expect(copyButton(page)).toHaveText((await textsOf('fr')).copyStats);
+  await page.locator('.toast-notification button').click();
+  await expect(box).toHaveValue(long);
+});
+
+test('dates in English follow the region of the browser', async ({ openPopup }) => {
+  const textHistory = [{ id: 'a', text: 'one two', savedAt: Date.UTC(2026, 2, 9, 12) }];
+  await expect((await openPopup({ ...PRO, textHistory }, browserIn('en-US'))).locator('.history-meta')).toContainText('Mar 9, 2026');
+  await expect((await openPopup({ ...PRO, textHistory }, browserIn('en-GB'))).locator('.history-meta')).toContainText('9 Mar 2026');
+});
+
 for (const code of Object.keys(LANGUAGES)) {
-  test(`${code}: every text has enough room`, async ({ openPopup }) => {
+  test(`${code}: every text has enough room`, async ({ openPopup, look }) => {
     const page = await openPopup({
       ...PRO, language: code, savedText: 'The quick brown fox jumps over the lazy dog. <b>The dog</b> sleeps all day long, every day.',
-      textHistory: [{ id: 'b', text: 'a second text that is a little longer', savedAt: Date.now() }, { id: 'a', text: 'a first text', savedAt: 1 }],
+      textHistory: [{ id: 'b', text: 'a second text that is very long '.repeat(2000), savedAt: Date.UTC(2026, 11, 26, 9, 45) }, { id: 'a', text: 'a first text', savedAt: 1 }],
     });
     for (const tick of await page.locator('.history-item input').all()) await tick.check({ force: true });
     const outside = () => page.evaluate(() => {
@@ -122,14 +162,30 @@ for (const code of Object.keys(LANGUAGES)) {
         const box = parent.closest('button, a, label, th, td, dl > div, .gauge, .top, .foot, section, dialog, .toast-notification, main, body').getBoundingClientRect();
         if (text.right > box.right + 1 || text.left < box.left - 1) found.push(`${node.data.trim()} (${Math.round(text.right - box.right)} too wide in ${parent.className || parent.localName})`);
       }
+      for (const row of document.querySelectorAll('.choices, .chips, .buttons, .facts, .gauges')) {
+        const { right } = row.getBoundingClientRect();
+        for (const child of row.children) if (child.getBoundingClientRect().right > right + 1) found.push(`${child.textContent.trim()} is outside of .${row.className}`);
+      }
       if (document.documentElement.scrollWidth > innerWidth) found.push(`the page is ${document.documentElement.scrollWidth} wide`);
       return found;
     });
     expect(await outside()).toEqual([]);
+    const textBox = (selector) => page.locator(selector).evaluateAll((all) => all.map((one) => {
+      const range = document.createRange();
+      range.selectNodeContents(one);
+      return { text: one.textContent, lines: range.getClientRects().length, room: one.closest('button, li').getBoundingClientRect().right - range.getBoundingClientRect().right };
+    }));
+    for (const place of ['.history-meta', '.count-name', '.button > span']) for (const { text, lines } of await textBox(place)) expect(lines, `lines of ${text}`).toBe(1);
+    for (const { text, room } of await textBox('.count-name')) expect(room, `room behind ${text}`).toBeGreaterThanOrEqual(3);
     // Neighbours in one line must not touch each other.
     for (const row of ['.top', '.foot']) {
       const edges = await page.locator(`${row} > :visible`).evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, right }) => [left, right]).sort((a, b) => a[0] - b[0]));
       for (let i = 1; i < edges.length; i += 1) expect(edges[i][0] - edges[i - 1][1], `${row}, place ${i}`).toBeGreaterThanOrEqual(5);
+    }
+    if (look === 'simple') {
+      // This look has no font of its own, and the ones of Linux and ChromeOS are wider.
+      await page.evaluate(() => { document.body.style.fontFamily = 'Verdana, "DejaVu Sans"'; });
+      expect(await outside()).toEqual([]);
     }
     await page.locator('#compare-btn').click();
     await expect(page.locator('#comparison')).toBeVisible();

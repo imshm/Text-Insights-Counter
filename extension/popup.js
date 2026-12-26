@@ -184,8 +184,14 @@ const lookButton = find('#look-btn');
 function showLook(look) {
   globalThis.startup.setLook(look);
   for (const [parent, ...children] of PLACES[look]) find(parent).append(...children.map(find));
-  lookButton.lastElementChild.textContent = t(look === 'new' ? 'simpleLook' : 'newLook');
-  box.placeholder = look === 'new' ? t('placeholderLong', { menu: LANGUAGES[languageNow()].menu }) : t('placeholder');
+  translateLook();
+}
+
+/** The two texts that are not the same in both looks. */
+function translateLook() {
+  const isNew = document.documentElement.dataset.look === 'new';
+  lookButton.lastElementChild.textContent = t(isNew ? 'simpleLook' : 'newLook');
+  box.placeholder = isNew ? t('placeholderLong', { menu: LANGUAGES[languageNow()].menu }) : t('placeholder');
 }
 
 lookButton.addEventListener('click', () => {
@@ -214,11 +220,11 @@ async function speak(chosen) {
 
 chooser.addEventListener('change', async () => {
   const choice = chooser.value;
+  if (!takeBack) hideToast(); // it is in the old language, but nobody should lose an undo
   // Whoever chooses the language of the browser wants no special choice, so the popup follows the browser again.
   keep({ language: choice === languageFor(null, chrome.i18n.getUILanguage()) ? null : choice });
   await speak(choice);
-  showLook(document.documentElement.dataset.look);
-  hideToast();
+  translateLook();
   count();
   await pro.translate();
   showPro();
@@ -291,9 +297,10 @@ globalThis.startup.setTheme(theme);
 find(`input[name="theme"][value="${theme}"]`).checked = true;
 
 box.value = saved.savedText ?? '';
-await pro.start(saved);
+// When something in the PRO part fails, the rest of the popup still works.
+await pro.start(saved).catch(reportError);
 count();
-if (pro.isOn()) await pro.show(box.value, counted, counts);
+if (pro.isOn()) await pro.show(box.value, counted, counts).catch(reportError);
 document.documentElement.classList.remove('is-waiting');
 if (saved.rescued) saveLater();
 else globalThis.startup.forgetLastWords(Date.now());

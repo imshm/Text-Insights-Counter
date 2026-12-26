@@ -14,6 +14,18 @@ test('the PRO numbers are there at once', async ({ openPopup }) => {
   await expect(page.locator('#flesch-score')).toHaveText(/^\d+$/, { timeout: 400 });
 });
 
+test('the address of a file in the text does not keep the popup closed', async ({ openPopup }) => {
+  const page = await openPopup({ ...PRO, savedText: 'Open C:\\Users\\me\\notes.txt please' });
+  await expect(page.locator('#text-input')).toBeVisible({ timeout: 1500 });
+  await expect(page.locator('.top-character .character')).toHaveText(['Open', 'C:\\Users\\me\\notes.txt', 'please']);
+});
+
+test('a PRO part that fails leaves the rest of the popup alone', async ({ openPopup }) => {
+  const page = await openPopup({ ...PRO, savedText: TEXT }, (tab) => tab.addInitScript(() => { Element.prototype.replaceChildren = () => { throw new Error('broken on purpose'); }; }));
+  await expect(page.locator('#text-input')).toBeVisible({ timeout: 1500 });
+  await expect(number(page, 'word')).toHaveText('9');
+});
+
 test('off and on again, one click on save saves one text', async ({ openPopup, worker }) => {
   const page = await openPopup({ ...PRO, savedText: TEXT });
   await proReady(page);
