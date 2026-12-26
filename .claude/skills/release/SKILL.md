@@ -7,7 +7,7 @@ description: Use when a new version of the extension should go to the Chrome Web
 
 Three moments, often in three different chats. Find out first which one it is: `pnpm live` (what people get now), `git tag` (what was submitted), `CLAUDE.local.md` (what the owner said last), and the message of the owner. When they do not fit together, say so and ask.
 
-**You never upload and never press "Submit for review".** The owner does that in the dashboard. Google refuses a sign-in in a browser that a tool controls.
+**Never upload and never press "Submit for review" without the owner's clear yes for this version.** Normally the owner does it in the dashboard. When he asks you to do it, he signs in himself and you do the rest, `CLAUDE.local.md` says how. Then: a copy of every field first, change only what is different from `store/`, save, reload, and compare every language and every picture before you submit.
 **"Do everything" is not the yes for a push to `main`.** Prepare all of it, then ask once for all pushes.
 
 ## 1. Before the upload
