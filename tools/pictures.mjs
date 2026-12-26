@@ -59,6 +59,8 @@ await picture(out('promo-1400x560.png'), 1400, 560, '', `
     <div style="position:absolute;left:986px;top:128px">${popup('new-light', 380)}</div>
   </div>`);
 
-writeFileSync(out('popup-for-portfolio.png'), readFileSync(photoFile('new-light')));
+// imshyam.in tells the story of the project, with its own sentence in the box
+await photo('portfolio', 'new', 'light', 'Everything I build starts with one line. Then it becomes a screen, an app, and one day something people use on a Monday morning without thinking about it. That is the part I like most.');
+writeFileSync(out('popup-for-portfolio.png'), readFileSync(photoFile('portfolio')));
 
 await close();
