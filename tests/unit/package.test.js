@@ -15,7 +15,11 @@ test('the version is newer than 1.1.0 and the same everywhere', () => {
   assert.ok(Number(manifest.version.split('.')[0]) >= 2);
 });
 
-test('the summary fits into the store', () => assert.ok(manifest.description.length <= 132, `${manifest.description.length} characters`));
+test('name and summary come in every language, English is the fallback', () => {
+  assert.equal(manifest.default_locale, 'en');
+  const messages = JSON.parse(read('_locales/en/messages.json'));
+  for (const [, key] of JSON.stringify(manifest).matchAll(/__MSG_(\w+)__/g)) assert.ok(messages[key]?.message, key);
+});
 
 test('only the permissions that are explained on the privacy page', () => {
   assert.deepEqual(manifest.permissions, ['activeTab', 'contextMenus', 'scripting', 'storage']);
@@ -41,7 +45,8 @@ test('text never goes into a page as HTML', () => {
 
 test('every file that is named exists, and every file is used', () => {
   const all = code.concat('manifest.json').map(read).join('\n');
+  const byLanguage = (file) => /^(?:texts|_locales)\//.test(file); // loaded by their language, tests/unit/languages.test.js looks at them
   const named = new Set([...all.matchAll(/["'(]\.?\/?([\w./-]+\.(?:js|css|html|png|woff2))["')]/g)].map(([, file]) => file));
-  for (const file of named) assert.ok([file, `lib/${file}`].some((place) => existsSync(path.join(dir, place))), `${file} is missing`);
-  for (const file of files) if (!['manifest.json', 'fonts/LICENSE.txt'].includes(file)) assert.ok([...named].some((name) => file.endsWith(name)), `${file} is not used`);
+  for (const file of named) assert.ok([file, `lib/${file}`, file.replace(/^\.\.\//, '')].some((place) => existsSync(path.join(dir, place))), `${file} is missing`);
+  for (const file of files) if (!['manifest.json', 'fonts/LICENSE.txt'].includes(file) && !byLanguage(file)) assert.ok([...named].some((name) => file.endsWith(name)), `${file} is not used`);
 });

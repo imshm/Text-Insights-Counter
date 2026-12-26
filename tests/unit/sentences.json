@@ -1,0 +1,362 @@
+{
+  "hi": [
+    {
+      "text": "डॉ. मेहता और प्रो. वर्मा कल दिल्ली पहुँचे। वे आज शाम लौटेंगे।",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "दुकान घर से 5 कि.मी. दूर है। स्टेशन की दूरी 12 कि.मी.।",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "बैठक 15 अगस्त 2025 को सुबह 10:30 बजे शुरू होगी। कृपया समय पर आएँ।",
+      "sentences": 2,
+      "words": 14
+    },
+    {
+      "text": "दि. 26.01.2026 को शर्मा प्रा. लि. का दफ़्तर बंद रहेगा।",
+      "sentences": 1,
+      "words": 10
+    },
+    {
+      "text": "इस शहर की आबादी 12,45,000 है। पिछले साल यह 3.5 प्रतिशत बढ़ी।",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "5 कि.ग्रा. चावल 1,250.50 रु. में मिला। पहले यह रु. 100 सस्ता था।",
+      "sentences": 2,
+      "words": 13
+    },
+    {
+      "text": "“तुम कहाँ जा रहे हो?” माँ ने पूछा। राहुल चुप रहा।",
+      "sentences": 2,
+      "words": 11
+    },
+    {
+      "text": "उसने कहा, “मैं कल आऊँगा।” फिर वह चला गया।",
+      "sentences": 2,
+      "words": 9
+    },
+    {
+      "text": "क्या आपने खाना खा लिया? हाँ, बहुत अच्छा था!",
+      "sentences": 2,
+      "words": 9
+    },
+    {
+      "text": "आज का मौसम\nदिल्ली में तेज़ बारिश हुई। तापमान 24 डिग्री रहा।",
+      "sentences": 3,
+      "words": 12
+    },
+    {
+      "text": "बाज़ार से लाना है:\n- दूध\n- दो किलो आटा\n- हरी मिर्च",
+      "sentences": 4,
+      "words": 10
+    },
+    {
+      "text": "भाई आज बहुत थक गया हूँ. कल बात करते हैं.",
+      "sentences": 2,
+      "words": 10
+    },
+    {
+      "text": "ट्रेन लेट है यार\nमैं 9 बजे तक पहुँचूँगा",
+      "sentences": 2,
+      "words": 9
+    },
+    {
+      "text": "श्री आर.के. नारायण की कहानियाँ आज भी पढ़ी जाती हैं। धीरे-धीरे नए पाठक भी जुड़ रहे हैं।",
+      "sentences": 2,
+      "words": 17
+    }
+  ],
+  "es": [
+    {
+      "text": "El Sr. García y la Sra. López llegaron tarde. La Dra. Ruiz ya los esperaba.",
+      "sentences": 2,
+      "words": 15
+    },
+    {
+      "text": "Compra fruta para la semana, p. ej. manzanas, peras o uvas. Yo llevo el pan.",
+      "sentences": 2,
+      "words": 15
+    },
+    {
+      "text": "En la maleta llevo camisas, calcetines, un paraguas, etc. Mañana salgo temprano.",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "Mi hermana estudia en EE. UU. desde 2019. Yo nunca he estado en EE. UU. Algún día iré.",
+      "sentences": 3,
+      "words": 18
+    },
+    {
+      "text": "La reunión es el 14/03/2026 a las 10:30 h. Trae los documentos, por favor.",
+      "sentences": 2,
+      "words": 14
+    },
+    {
+      "text": "El terreno mide 1.250,75 m² y cuesta 98.500 €. El precio bajó un 3,5 % en enero.",
+      "sentences": 2,
+      "words": 15
+    },
+    {
+      "text": "Vive en la calle Mayor, núm. 12. Mira también la pág. 45 del informe.",
+      "sentences": 2,
+      "words": 14
+    },
+    {
+      "text": "«¡No te vayas!», gritó Marta desde la puerta. Luego empezó a llover.",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "Carlos me dijo: “Nos vemos el lunes”. Después colgó.",
+      "sentences": 2,
+      "words": 9
+    },
+    {
+      "text": "—¡Vámonos ya! —dijo Ana. Nadie se movió.",
+      "sentences": 2,
+      "words": 7
+    },
+    {
+      "text": "¿Dónde estás? ¡Llámame! Te espero en la plaza.",
+      "sentences": 3,
+      "words": 8
+    },
+    {
+      "text": "Cómo cuidar las plantas en invierno\nRiega poco y evita el frío. Una vez por semana es suficiente.",
+      "sentences": 3,
+      "words": 18
+    },
+    {
+      "text": "Para el viaje\n- Pasaporte\n- Ropa de abrigo\n- Libro para el avión",
+      "sentences": 4,
+      "words": 11
+    },
+    {
+      "text": "hola, ya llegué a casa. mañana te llamo",
+      "sentences": 2,
+      "words": 8
+    }
+  ],
+  "pt": [
+    {
+      "text": "O Sr. Almeida e a Sra. Costa chegaram cedo. A Dra. Paula só chegou depois.",
+      "sentences": 2,
+      "words": 15
+    },
+    {
+      "text": "A reunião é na terça, 3 de março, às 14h30. Não se atrase!",
+      "sentences": 2,
+      "words": 13
+    },
+    {
+      "text": "Compramos pão, leite, frutas etc. Depois voltamos para casa.",
+      "sentences": 2,
+      "words": 9
+    },
+    {
+      "text": "Leve algo leve, p. ex. uma salada ou um suco. Veja a receita na pág. 12 do livro.",
+      "sentences": 2,
+      "words": 18
+    },
+    {
+      "text": "O aluguel subiu para R$ 1.250,50 em 05/01/2026. Isso é 3,5% a mais.",
+      "sentences": 2,
+      "words": 13
+    },
+    {
+      "text": "“Você vem com a gente?”, perguntou a Marina. Ninguém respondeu.",
+      "sentences": 2,
+      "words": 10
+    },
+    {
+      "text": "— Cuidado com o degrau! — gritou meu avô. — A escada é velha.",
+      "sentences": 2,
+      "words": 11
+    },
+    {
+      "text": "Você já almoçou? Eu ainda não! Que tal irmos juntos?!",
+      "sentences": 3,
+      "words": 10
+    },
+    {
+      "text": "Como cuidar das suas plantas\nRegue a terra duas vezes por semana. Evite o sol forte do meio-dia.",
+      "sentences": 3,
+      "words": 18
+    },
+    {
+      "text": "Lista de compras\nArroz e feijão\nDois quilos de batata\nCafé em pó",
+      "sentences": 4,
+      "words": 13
+    },
+    {
+      "text": "oi, tudo bem? cheguei agora em casa. te ligo mais tarde",
+      "sentences": 3,
+      "words": 11
+    },
+    {
+      "text": "hoje não dá, tô cansado. amanhã eu passo aí com o bolo",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "A loja fica na Av. Brasil, nº 45, perto do metrô. Ela abre às 9h e fecha às 18h30.",
+      "sentences": 2,
+      "words": 19
+    },
+    {
+      "text": "Meu tio trabalha na Souza & Cia. Ele entrou em 1998, com o Prof. J. R. Lima.",
+      "sentences": 2,
+      "words": 16
+    }
+  ],
+  "de": [
+    {
+      "text": "Dr. Weber wohnt in St. Gallen. Ihre Praxis ist in Zürich.",
+      "sentences": 2,
+      "words": 11
+    },
+    {
+      "text": "Prof. Dr. Anna Klein hält am 3. Oktober einen Vortrag. Der Eintritt ist frei.",
+      "sentences": 2,
+      "words": 14
+    },
+    {
+      "text": "Wir treffen uns am Wochenende, d. h. am Samstag oder Sonntag, und kaufen Obst, z. B. Äpfel.",
+      "sentences": 1,
+      "words": 17
+    },
+    {
+      "text": "Im Keller stehen Fahrräder, Kisten, alte Stühle usw. Am Samstag räumen wir auf.",
+      "sentences": 2,
+      "words": 13
+    },
+    {
+      "text": "Die Miete beträgt 1.250,50 Euro im Monat. Dazu kommen ca. 180 Euro für Heizung und Wasser.",
+      "sentences": 2,
+      "words": 16
+    },
+    {
+      "text": "„Stopp!“, rief er. Alle blieben stehen.",
+      "sentences": 2,
+      "words": 6
+    },
+    {
+      "text": "„Kommst du mit?“, fragte Lena. „Nein, ich habe keine Zeit.“",
+      "sentences": 2,
+      "words": 10
+    },
+    {
+      "text": "Der Zug fährt um 14:35 Uhr ab Gleis 7. Um 18.10 Uhr sind wir in Köln.",
+      "sentences": 2,
+      "words": 16
+    },
+    {
+      "text": "Siehe Abb. 3 und Nr. 5 auf S. 12. Dort steht alles.",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "Hinweise zur Anreise\n\nDas Hotel liegt direkt am Bahnhof. Parkplätze gibt es im Hof.",
+      "sentences": 3,
+      "words": 14
+    },
+    {
+      "text": "Einkaufsliste:\n- 2 l Milch\n- Brot vom Bäcker\n- 500 g Mehl",
+      "sentences": 4,
+      "words": 10
+    },
+    {
+      "text": "bin gleich da. hast du schon gegessen?",
+      "sentences": 2,
+      "words": 7
+    },
+    {
+      "text": "Was für ein Spiel! Wer hätte das gedacht? Am Ende stand es 3:2 … unglaublich.",
+      "sentences": 3,
+      "words": 14
+    },
+    {
+      "text": "Am 24.12.2025 schließen wir um 13 Uhr. Ab dem 2. Januar 2026 sind wir wieder da.",
+      "sentences": 2,
+      "words": 16
+    }
+  ],
+  "fr": [
+    {
+      "text": "M. Dupont et Mme Leroy arrivent lundi. Ils restent trois jours.",
+      "sentences": 2,
+      "words": 11
+    },
+    {
+      "text": "Prenez un fruit, p. ex. une pomme ou une poire. C’est bon pour la santé.",
+      "sentences": 2,
+      "words": 15
+    },
+    {
+      "text": "Il a acheté du pain, du fromage, des olives, etc. Ensuite, il est rentré chez lui.",
+      "sentences": 2,
+      "words": 16
+    },
+    {
+      "text": "Le train part à 14 h 30. Soyez à l’heure !",
+      "sentences": 2,
+      "words": 10
+    },
+    {
+      "text": "Le total est de 1 250,50 euros. La livraison coûte 9,90 € en plus.",
+      "sentences": 2,
+      "words": 13
+    },
+    {
+      "text": "« Stop ! » cria-t-il. Personne ne bougea.",
+      "sentences": 2,
+      "words": 5
+    },
+    {
+      "text": "« Tu viens demain ? » demanda Julie. « Oui, avec plaisir. »",
+      "sentences": 2,
+      "words": 8
+    },
+    {
+      "text": "La réunion du 12/03/2026 est annulée. La prochaine aura lieu le 3 avril à 9 h.",
+      "sentences": 2,
+      "words": 16
+    },
+    {
+      "text": "Recette du jour\nMélangez la farine et l’eau. Ajoutez le sel.",
+      "sentences": 3,
+      "words": 11
+    },
+    {
+      "text": "À acheter :\n- du lait\n- six œufs\n- 500 g de farine",
+      "sentences": 4,
+      "words": 10
+    },
+    {
+      "text": "salut, tu fais quoi ce soir ? moi je reste à la maison",
+      "sentences": 2,
+      "words": 12
+    },
+    {
+      "text": "Attends… tu es sûr ? Oui ! C’est écrit à la p. 12, juste sous la fig. 3.",
+      "sentences": 3,
+      "words": 16
+    },
+    {
+      "text": "Le Dr Martin a écrit le chap. 5 de ce livre. Son cabinet ouvre à 8 h 15.",
+      "sentences": 2,
+      "words": 18
+    },
+    {
+      "text": "Pourquoi pas ?! Le taux est passé de 3,14 % à 2,5 % en un an.",
+      "sentences": 2,
+      "words": 13
+    }
+  ]
+}

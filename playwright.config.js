@@ -11,6 +11,6 @@ export default defineConfig({
   // The popup has two looks with the same functions, so both have to pass the same tests.
   projects: [
     { name: 'simple', use: { look: 'simple' } },
-    { name: 'new', use: { look: 'new' }, testMatch: /(popup|pro)\.spec\.js/ },
+    { name: 'new', use: { look: 'new' }, testMatch: /(popup|pro|language)\.spec\.js/ },
   ],
 });

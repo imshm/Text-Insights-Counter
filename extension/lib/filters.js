@@ -1,24 +1,31 @@
 // Takes things out of a text: punctuation, numbers, common words. Line breaks stay where they are.
-import { COMMON_WORDS, NAMES_IN_CAPITALS } from './counting.js';
+import { NAMES_IN_CAPITALS } from './counting.js';
+import { COMMON_WORDS } from './words.js';
 
-/** A common word with its short forms: do, don't, it's, I'm. Never a part of another word, or of a.m. and i.e. */
-const COMMON = new RegExp(
-  String.raw`(?<![\p{L}\p{M}\p{N}]['’.-]?)(?:won['’]t|(?:${COMMON_WORDS.join('|')})(?:n['’]t|['’](?:s|m|d|t|re|ve|ll))?)(?!['’.-]?[\p{L}\p{M}\p{N}])`,
+/** Never a part of another word, or of a.m. and i.e. */
+const BEFORE = String.raw`(?<![\p{L}\p{M}\p{N}]['’.-]?)`;
+const AFTER = String.raw`(?!['’.-]?[\p{L}\p{M}\p{N}])`;
+/** The English words also go with their short forms: do, don't, it's, I'm. */
+const common = new Map(Object.entries(COMMON_WORDS).map(([language, words]) => [language, new RegExp(
+  BEFORE + (language === 'en' ? String.raw`(?:won['’]t|(?:${words.join('|')})(?:n['’]t|['’](?:s|m|d|t|re|ve|ll))?)` : `(?:${words.join('|')})`) + AFTER,
   'giu',
-);
+)]));
+const FRENCH_START = new RegExp(String.raw`${BEFORE}(?:[ldjmtscn]|qu|jusqu|lorsqu|puisqu|quoiqu)['’](?=\p{L})`, 'giu');
 const NUMBER = /\p{N}+(?:[.,:]\p{N}+)*/gu;
 const MARKS = /[\p{P}$^=`~+<>|]+/gu;
 
 /**
  * @param {string} text
  * @param {{ punctuation?: boolean, numbers?: boolean, commonWords?: boolean }} what
+ * @param {string} language The language of the text, for the common words.
  */
-export function filterText(text, { punctuation = false, numbers = false, commonWords = false }) {
+export function filterText(text, { punctuation = false, numbers = false, commonWords = false }, language = 'en') {
   if (!punctuation && !numbers && !commonWords) return text;
   let result = text;
   if (commonWords) {
     const mixed = /\p{Ll}/u.test(text);
-    result = result.replace(COMMON, (word) => (mixed && NAMES_IN_CAPITALS.test(word) ? word : ''));
+    if (language === 'fr') result = result.replace(FRENCH_START, '');
+    result = result.replace(common.get(language) ?? common.get('en'), (word) => (mixed && NAMES_IN_CAPITALS.test(word) ? word : ''));
   }
   if (numbers) result = result.replace(NUMBER, '');
   if (punctuation) result = result.replace(MARKS, withoutMarks);

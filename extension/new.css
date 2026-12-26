@@ -35,7 +35,7 @@ main { border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--shade); backgr
 .count:nth-child(-n + 2) .count-value { font-size: min(40px, calc(160px / var(--digits, 1))); line-height: 46px; text-shadow: 3px 3px 0 var(--coral); }
 .count:nth-child(n + 3) .count-value { font-size: min(18px, calc(78px / var(--digits, 1))); line-height: 22px; }
 .count-name { color: #c9cdea; font: 400 13px/1.3 var(--font-px); white-space: nowrap; }
-.count:nth-child(n + 3) .count-name { font: 500 12px/1.3 var(--font-body); }
+.count:nth-child(n + 3) .count-name { font: 500 12px/1.3 var(--font-body); letter-spacing: -0.015em; }
 .count:focus-visible { outline-color: var(--mustard); outline-offset: -2px; }
 .count.is-copied .count-name { color: var(--mint); }
 @media (hover: hover) {
@@ -89,8 +89,8 @@ textarea:focus-visible { outline: 0; box-shadow: 4px 4px 0 var(--teal); }
 .choices label { position: relative; flex: 1 1 auto; text-align: center; cursor: pointer; }
 .choices label + label { border-left: 2px solid var(--line); }
 .choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.choices span { display: block; padding: 5px 6px 6px; font-weight: 500; font-size: 14px; line-height: 1.3; }
-.choices b { font: 700 12.5px/1 var(--font-mono); letter-spacing: -0.04em; }
+.choices label > span { display: block; padding: 5px 6px 6px; font-weight: 500; font-size: 14px; line-height: 1.3; }
+.choices b { display: block; margin-top: 1px; font: 700 12px/1.3 var(--font-mono); letter-spacing: -0.04em; white-space: nowrap; }
 .choices label:has(:checked) { background: var(--mint); color: var(--on-loud); }
 .choices label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 1; }
 
@@ -146,10 +146,11 @@ input[type="checkbox"]:not([role="switch"], .chips input):checked { border-color
 
 /* ---------------------------------------------------------------- the end */
 
-.foot { display: flex; justify-content: space-between; padding: 15px 2px 12px; color: var(--on-mat); font-weight: 500; font-size: 14px; }
-.foot a { display: inline-flex; align-items: center; gap: 7px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 13px 0 11px; color: var(--on-mat); font-weight: 500; font-size: 13.5px; white-space: nowrap; }
+.foot a { display: inline-flex; align-items: center; gap: 6px; }
 .foot .icon { width: 14px; height: 14px; }
 .foot :focus-visible { outline-color: var(--mustard); }
+.language select { field-sizing: content; max-width: 112px; padding: 2px 4px 3px; border: 2px solid var(--line); border-radius: 0; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
 
 .toast-notification {
   position: fixed; left: 50%; bottom: 14px; z-index: 2; display: flex; align-items: center; gap: 12px; width: max-content; max-width: 350px; padding: 8px 14px 9px;

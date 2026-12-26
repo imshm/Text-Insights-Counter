@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "Text Insights Counter"
+  },
+  "summary": {
+    "message": "Cuenta caracteres, palabras, oraciones y párrafos en una ventana o con clic derecho en la selección. No requiere conexión ni cuenta."
+  }
+}

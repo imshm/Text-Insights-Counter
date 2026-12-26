@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-  characterFrequency, countSyllables, countText, findHtml, readability, readingSeconds, topWords, wordFrequency,
+  characterFrequency, countSyllables, countText, findHtml, readability, readingSeconds, wordFrequency,
 } from '../../extension/lib/counting.js';
+import { topWords } from '../../extension/lib/words.js';
 import { filterText } from '../../extension/lib/filters.js';
 
 /** One test per row: [text, expected number]. */
@@ -136,6 +137,21 @@ table('sentences', [
   ['La Sra. López vive en EE. UU. desde 2010.', 1],
   ['Mme. Curie est ici.', 1],
   ['Он родился в 1990 г. в Москве.', 1],
+
+  // the languages share their lists, so one must not break another
+  ['He is my ex. She left.', 2],
+  ['Prenez un fruit, p. ex. une pomme.', 1],
+  ['Compra fruta, p. ej. Manzanas de aquí.', 1],
+  ['The wall is 2 m. It is white.', 2],
+  ['The gap is 5 mm. We can close it.', 2],
+  ['M. Dupont et MM. Martin et Petit sont ici.', 1],
+  ['It is a gem. We keep it.', 2],
+  ['Das kostet 5 Mio. Euro.', 1],
+  ['Frau Dr. med. Weber kommt um 44 v. Chr. in Rom vor.', 1],
+  ['La clase empieza a las 5 p. m. y termina tarde.', 1],
+  ['La clase empieza a las 5 p. m. Trae tu libro.', 2],
+  ['Vivió en EE.UU. durante años.', 1],
+  ['Paul Smith et H. G. Wells sont là.', 1],
 
   // what can stand directly behind the end mark
   ['Paris is the capital of France.[1] It has two million people.[2][3] The city is old.', 3],

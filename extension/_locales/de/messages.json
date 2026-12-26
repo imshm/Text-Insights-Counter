@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "Text Insights Counter"
+  },
+  "summary": {
+    "message": "Zeichen, Wörter, Sätze und Absätze zählen. Im Popup oder per Rechtsklick auf markierten Text. Funktioniert offline, ohne Konto."
+  }
+}

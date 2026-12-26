@@ -1,0 +1,8 @@
+{
+  "name": {
+    "message": "Text Insights Counter"
+  },
+  "summary": {
+    "message": "Compte les caractères, mots, phrases et paragraphes. Dans l’extension ou par clic droit sur une sélection. Hors ligne, sans compte."
+  }
+}

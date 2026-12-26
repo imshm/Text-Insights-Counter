@@ -1,6 +1,6 @@
 {
   "name": "text-insights-counter",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Tests and tools for the Text Insights Counter extension. The extension itself has no packages and no build step.",
   "type": "module",

@@ -1,7 +1,9 @@
-// The text box, the numbers, the two looks, the theme and the messages. Everything behind the PRO switch is in pro.js.
+// The text box, the numbers, the two looks, the theme, the language and the messages. Everything behind the PRO switch is in pro.js.
 import { countText } from './lib/counting.js';
 import { showWords } from './lib/badge.js';
 import { withoutHtml } from './lib/html.js';
+import { LANGUAGES, languageFor } from './lib/languages.js';
+import { languageNow, number, t, translatePage, useLanguage } from './lib/texts.js';
 import { createPro } from './pro.js';
 
 const find = (selector) => document.querySelector(selector);
@@ -26,7 +28,7 @@ function count() {
   counted = pro.leavesHtmlOut() ? withoutHtml(box.value) : box.value;
   counts = countText(counted);
   for (const cell of cells) {
-    const text = counts[cell.dataset.count].toLocaleString('en-US');
+    const text = number(counts[cell.dataset.count]);
     cell.querySelector('.count-value').textContent = text;
     cell.style.setProperty('--digits', text.length * 0.57); // the width of the number, in font sizes
   }
@@ -79,7 +81,7 @@ async function save() {
     await chrome.storage.local.set({ savedText: text, savedAt });
     globalThis.startup.forgetLastWords(savedAt);
   } catch {
-    say('This text is too long to keep. It is gone when you close this window.', { bad: true });
+    say(t('tooLong'), { bad: true });
   }
   if (onItsWay === text) onItsWay = null;
 }
@@ -149,7 +151,7 @@ function hideToast() {
 
 /** Keeps a setting. The change itself works also when the storage is full. */
 function keep(values) {
-  chrome.storage.local.set(values).catch(() => say('The storage of the browser is full, so this is not kept. Delete a saved text to make room.', { bad: true }));
+  chrome.storage.local.set(values).catch(() => say(t('storageFull'), { bad: true }));
 }
 
 async function copy(text, message) {
@@ -158,7 +160,7 @@ async function copy(text, message) {
     say(message);
     return true;
   } catch {
-    say('Copying did not work. Please try again.', { bad: true });
+    say(t('copyFailed'), { bad: true });
     return false;
   }
 }
@@ -182,10 +184,8 @@ const lookButton = find('#look-btn');
 function showLook(look) {
   globalThis.startup.setLook(look);
   for (const [parent, ...children] of PLACES[look]) find(parent).append(...children.map(find));
-  lookButton.lastElementChild.textContent = look === 'new' ? 'Simple look' : 'New look';
-  box.placeholder = look === 'new'
-    ? 'Type or paste your text here.\n\nOr select text on any page, right-click it and choose “Count selected text”.'
-    : 'Paste your text here...';
+  lookButton.lastElementChild.textContent = t(look === 'new' ? 'simpleLook' : 'newLook');
+  box.placeholder = look === 'new' ? t('placeholderLong', { menu: LANGUAGES[languageNow()].menu }) : t('placeholder');
 }
 
 lookButton.addEventListener('click', () => {
@@ -194,6 +194,34 @@ lookButton.addEventListener('click', () => {
   showLook(look);
   scrollTo(0, 0);
   lookButton.focus(); // moving the blocks takes the focus away
+});
+
+// ---------------------------------------------------------------- the language
+
+const chooser = find('#language');
+for (const [code, { name }] of Object.entries(LANGUAGES)) {
+  const option = new Option(name, code);
+  option.lang = code;
+  chooser.append(option);
+}
+
+/** @param {unknown} chosen Nothing means the language of the browser. */
+async function speak(chosen) {
+  await useLanguage(chosen);
+  translatePage();
+  chooser.value = languageNow();
+}
+
+chooser.addEventListener('change', async () => {
+  const choice = chooser.value;
+  // Whoever chooses the language of the browser wants no special choice, so the popup follows the browser again.
+  keep({ language: choice === languageFor(null, chrome.i18n.getUILanguage()) ? null : choice });
+  await speak(choice);
+  showLook(document.documentElement.dataset.look);
+  hideToast();
+  count();
+  await pro.translate();
+  showPro();
 });
 
 // ---------------------------------------------------------------- start
@@ -218,24 +246,23 @@ box.addEventListener('input', () => {
 
 for (const cell of cells) {
   const name = cell.querySelector('.count-name');
-  const label = name.textContent;
   cell.addEventListener('click', async () => {
     countNow();
-    if (!(await copy(String(counts[cell.dataset.count]), `${label}: ${cell.querySelector('.count-value').textContent} copied`))) return;
-    name.textContent = 'Copied';
+    if (!(await copy(String(counts[cell.dataset.count]), t('numberCopied', { name: t(name.dataset.t), number: number(counts[cell.dataset.count]) })))) return;
+    name.textContent = t('copied');
     cell.classList.add('is-copied');
-    setTimeout(() => { name.textContent = label; cell.classList.remove('is-copied'); }, 1200);
+    setTimeout(() => { name.textContent = t(name.dataset.t); cell.classList.remove('is-copied'); }, 1200);
   });
 }
 
 find('#copy-btn').addEventListener('click', () => {
   countNow();
-  const names = { characters: 'Characters', charactersNoSpaces: 'Characters without spaces', words: 'Words', paragraphs: 'Paragraphs', sentences: 'Sentences', whitespace: 'Whitespace' };
-  copy(Object.entries(names).map(([key, name]) => `${name}: ${counts[key].toLocaleString('en-US')}`).join('\n'), 'Stats copied');
+  const keys = ['characters', 'charactersNoSpaces', 'words', 'paragraphs', 'sentences', 'whitespace'];
+  copy(keys.map((key) => `${t(key)}: ${number(counts[key])}`).join('\n'), t('statsCopied'));
 });
 
 find('#clear-btn').addEventListener('click', () => {
-  replaceText('', 'Text cleared');
+  replaceText('', t('cleared'));
   save(); // not later, it may be a private text
   box.focus();
 });
@@ -254,6 +281,7 @@ for (const choice of document.getElementsByName('theme')) {
 
 const saved = await globalThis.startup.saved;
 
+await speak(saved.language);
 showLook(saved.look === 'new' ? 'new' : 'simple');
 
 // Version 1.1.0 only knew dark or not dark, and wrote it down when somebody used the switch.
@@ -265,7 +293,7 @@ find(`input[name="theme"][value="${theme}"]`).checked = true;
 box.value = saved.savedText ?? '';
 await pro.start(saved);
 count();
-if (pro.isOn()) pro.show(box.value, counted, counts);
+if (pro.isOn()) await pro.show(box.value, counted, counts);
 document.documentElement.classList.remove('is-waiting');
 if (saved.rescued) saveLater();
 else globalThis.startup.forgetLastWords(Date.now());

@@ -1,19 +1,34 @@
 // The right-click menu, and the number of words on the icon.
 import { countText } from './lib/counting.js';
 import { showWords } from './lib/badge.js';
+import { LANGUAGES, languageFor } from './lib/languages.js';
 
 const MENU = 'countSelectedText';
 
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion = '' }) => {
   // After an update the menu entry is still there, and creating it twice is an error.
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: MENU, title: 'Count selected text', contexts: ['selection'] });
+  chrome.contextMenus.removeAll(async () => {
+    chrome.contextMenus.create({ id: MENU, title: await menuTitle(), contexts: ['selection'] });
   });
   showSavedText();
   if (reason === 'update' && previousVersion.startsWith('1.')) stayLight();
 });
 
-chrome.runtime.onStartup.addListener(showSavedText);
+chrome.runtime.onStartup.addListener(() => {
+  showSavedText();
+  translateMenu(); // the browser can have another language since the last time
+});
+
+chrome.storage.local.onChanged.addListener(({ language }) => { if (language) translateMenu(); });
+
+async function menuTitle() {
+  const { language } = await chrome.storage.local.get('language');
+  return LANGUAGES[languageFor(language, chrome.i18n.getUILanguage())].menu;
+}
+
+async function translateMenu() {
+  chrome.contextMenus.update(MENU, { title: await menuTitle() }, () => chrome.runtime.lastError); // no entry yet is no problem
+}
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== MENU) return;

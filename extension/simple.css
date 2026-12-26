@@ -125,7 +125,7 @@ textarea:focus-visible { border-color: var(--blue); outline: 1px solid var(--blu
 .choices { display: flex; gap: 6px; }
 .choices label { position: relative; flex: 1 1 auto; border: 1px solid var(--edge); border-radius: 6px; background: var(--page); text-align: center; cursor: pointer; }
 .choices input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.choices span { display: block; padding: 6px 4px; font-weight: 600; font-size: 13px; line-height: 17px; }
+.choices label > span { display: block; padding: 6px 4px; font-weight: 600; font-size: 13px; line-height: 17px; }
 .choices b { display: block; color: var(--soft); font-weight: 400; font-size: 11px; line-height: 14px; }
 .choices label:has(:checked) { border-color: var(--blue); background: linear-gradient(var(--chosen), var(--chosen)), var(--page); }
 .choices label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -177,10 +177,11 @@ input[type="checkbox"] { accent-color: var(--blue); }
 
 /* ---------------------------------------------------------------- the end */
 
-.foot { display: flex; justify-content: space-between; font-size: 12px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; white-space: nowrap; }
 .foot a { display: inline-flex; align-items: center; gap: 5px; color: var(--blue-text); text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .foot .icon { width: 13px; height: 13px; }
+.language select { field-sizing: content; max-width: 104px; padding: 2px 3px; border: 1px solid var(--edge); border-radius: 6px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
 
 .toast-notification { position: fixed; left: 50%; bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 12px; width: max-content; max-width: 340px; padding: 9px 18px; border-radius: 20px; box-shadow: 0 4px 12px #00000040; background: #1e7b38; color: #fff; font-weight: 500; visibility: hidden; opacity: 0; transform: translate(-50%, 12px); transition: opacity 130ms ease-out, transform 130ms ease-out, visibility 130ms; }
 .toast-notification.is-shown { visibility: visible; opacity: 1; transform: translate(-50%, 0); }

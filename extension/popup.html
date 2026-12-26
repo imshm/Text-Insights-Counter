@@ -69,182 +69,184 @@
     <div class="controls">
       <div class="pro-head">
         <label class="pro-switch">
-          <span class="pro-name">PRO<span class="only-new"> tools</span></span>
-          <span class="pro-free only-new">all free</span>
+          <span class="pro-name only-simple">PRO</span>
+          <span class="pro-name only-new" data-t="proTools">PRO tools</span>
+          <span class="pro-free only-new" data-t="allFree">all free</span>
           <input type="checkbox" role="switch" id="pro-toggle">
           <span class="switch" aria-hidden="true"></span>
         </label>
-        <p class="pro-about only-new">Reading time, readability, top words, filters and saved texts.</p>
+        <p class="pro-about only-new" data-t="proAbout">Reading time, readability, top words, filters and saved texts.</p>
       </div>
       <fieldset class="theme">
-        <legend class="unseen">Theme</legend>
-        <label title="Light"><input type="radio" name="theme" value="light"><span class="unseen">Light</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-light"/><use class="only-new" href="#i-light"/></svg></label>
-        <label title="Dark"><input type="radio" name="theme" value="dark"><span class="unseen">Dark</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-dark"/><use class="only-new" href="#i-dark"/></svg></label>
-        <label title="Like my system"><input type="radio" name="theme" value="system"><span class="unseen">Like my system</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-system"/><use class="only-new" href="#i-system"/></svg></label>
+        <legend class="unseen" data-t="theme">Theme</legend>
+        <label title="Light" data-t-title="light"><input type="radio" name="theme" value="light"><span class="unseen" data-t="light">Light</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-light"/><use class="only-new" href="#i-light"/></svg></label>
+        <label title="Dark" data-t-title="dark"><input type="radio" name="theme" value="dark"><span class="unseen" data-t="dark">Dark</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-dark"/><use class="only-new" href="#i-dark"/></svg></label>
+        <label title="Like my system" data-t-title="system"><input type="radio" name="theme" value="system"><span class="unseen" data-t="system">Like my system</span><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-system"/><use class="only-new" href="#i-system"/></svg></label>
       </fieldset>
     </div>
 
     <div class="welcome only-simple" id="welcome" hidden>
-      <h2>Welcome to Text Insights! <span class="wave" aria-hidden="true">👋</span></h2>
-      <p>Paste text below or right-click on any webpage to count selected text.</p>
+      <h2><span data-t="welcome">Welcome to Text Insights!</span> <span class="wave" aria-hidden="true">👋</span></h2>
+      <p data-t="welcomeHint">Paste text below or right-click on any webpage to count selected text.</p>
     </div>
 
     <div class="write">
-      <label class="unseen" for="text-input">Your text</label>
+      <label class="unseen" for="text-input" data-t="yourText">Your text</label>
       <textarea id="text-input" spellcheck="false" placeholder="Paste your text here..."></textarea>
     </div>
 
-    <section class="numbers" aria-label="The numbers">
-      <button type="button" class="count" id="char-count" data-count="characters" title="Copy this number">
+    <section class="numbers" aria-label="The numbers" data-t-label="theNumbers">
+      <button type="button" class="count" id="char-count" data-count="characters" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-char"/></svg></span>
-        <span class="count-text"><span class="count-name">Characters</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="characters">Characters</span><span class="count-value">0</span></span>
       </button>
-      <button type="button" class="count" id="word-count" data-count="words" title="Copy this number">
+      <button type="button" class="count" id="word-count" data-count="words" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-word"/></svg></span>
-        <span class="count-text"><span class="count-name">Words</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="words">Words</span><span class="count-value">0</span></span>
       </button>
-      <button type="button" class="count" id="sentence-count" data-count="sentences" title="Copy this number">
+      <button type="button" class="count" id="sentence-count" data-count="sentences" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-sentence"/></svg></span>
-        <span class="count-text"><span class="count-name">Sentences</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="sentences">Sentences</span><span class="count-value">0</span></span>
       </button>
-      <button type="button" class="count" id="whitespace-count" data-count="whitespace" title="Copy this number">
+      <button type="button" class="count" id="whitespace-count" data-count="whitespace" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-whitespace"/></svg></span>
-        <span class="count-text"><span class="count-name">Whitespace</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="whitespace">Whitespace</span><span class="count-value">0</span></span>
       </button>
-      <button type="button" class="count" id="para-count" data-count="paragraphs" title="Copy this number">
+      <button type="button" class="count" id="para-count" data-count="paragraphs" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-para"/></svg></span>
-        <span class="count-text"><span class="count-name">Paragraphs</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="paragraphs">Paragraphs</span><span class="count-value">0</span></span>
       </button>
-      <button type="button" class="count" id="char-nospace-count" data-count="charactersNoSpaces" title="Copy this number">
+      <button type="button" class="count" id="char-nospace-count" data-count="charactersNoSpaces" title="Copy this number" data-t-title="copyNumber">
         <span class="count-icon only-simple"><svg class="icon only-simple" aria-hidden="true"><use href="#s-char-nospace"/></svg></span>
-        <span class="count-text"><span class="count-name">No spaces</span><span class="count-value">0</span></span>
+        <span class="count-text"><span class="count-name" data-t="noSpaces">No spaces</span><span class="count-value">0</span></span>
       </button>
-      <p id="numbers-note" class="numbers-note" hidden>Without the HTML</p>
+      <p id="numbers-note" class="numbers-note" data-t="withoutHtml" hidden>Without the HTML</p>
     </section>
 
     <div id="pro" class="pro" hidden>
       <div class="pro-features only-simple">
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-pro"/></svg>PRO Features</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-pro"/></svg><span data-t="proFeatures">PRO Features</span></h2>
         <ul>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-time"/></svg>Reading Time Estimate</li>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-readability"/></svg>Text Statistics &amp; Readability</li>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-frequency"/></svg>Word &amp; Character Frequency</li>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-html"/></svg>HTML Code Detection/Exclusion</li>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-history"/></svg>History &amp; Comparison</li>
-          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-filters"/></svg>Advanced Filtering Options</li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-time"/></svg><span data-t="featureTime">Reading Time Estimate</span></li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-readability"/></svg><span data-t="featureReadability">Text Statistics &amp; Readability</span></li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-frequency"/></svg><span data-t="featureFrequency">Word &amp; Character Frequency</span></li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-html"/></svg><span data-t="featureHtml">HTML Code Detection/Exclusion</span></li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-history"/></svg><span data-t="featureHistory">History &amp; Comparison</span></li>
+          <li><svg class="icon only-simple" aria-hidden="true"><use href="#s-filters"/></svg><span data-t="featureFilters">Advanced Filtering Options</span></li>
         </ul>
       </div>
 
       <section>
         <div class="line">
-          <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-reading"/></svg>Reading Time</h2>
+          <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-reading"/></svg><span data-t="readingTime">Reading Time</span></h2>
           <output class="reading-time-value" id="reading-time">0 min 0 sec</output>
         </div>
         <fieldset class="choices">
-          <legend class="unseen">Reading speed in words a minute</legend>
-          <label><input type="radio" name="reading-speed" id="slow-reader" value="150"><span>Slow <b>150 wpm</b></span></label>
-          <label><input type="radio" name="reading-speed" id="average-reader" value="200" checked><span>Average <b>200 wpm</b></span></label>
-          <label><input type="radio" name="reading-speed" id="fast-reader" value="300"><span>Fast <b>300 wpm</b></span></label>
+          <legend class="unseen" data-t="readingSpeed">Reading speed in words a minute</legend>
+          <label><input type="radio" name="reading-speed" id="slow-reader" value="150"><span><span data-t="slow">Slow</span> <b data-speed="150">150 wpm</b></span></label>
+          <label><input type="radio" name="reading-speed" id="average-reader" value="200" checked><span><span data-t="average">Average</span> <b data-speed="200">200 wpm</b></span></label>
+          <label><input type="radio" name="reading-speed" id="fast-reader" value="300"><span><span data-t="fast">Fast</span> <b data-speed="300">300 wpm</b></span></label>
         </fieldset>
       </section>
 
       <section>
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-readability"/></svg>Readability Analysis</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-readability"/></svg><span data-t="readability">Readability Analysis</span></h2>
         <p id="readability-none" class="hint" hidden></p>
         <div id="readability">
           <div class="gauges">
             <div class="gauge">
-              <p class="label">Flesch Reading Ease</p>
-              <p><b id="flesch-score"></b> <span class="hint">of 100</span></p>
+              <p class="label" data-t="readingEase">Flesch Reading Ease</p>
+              <p><b id="flesch-score"></b> <span class="hint" data-t="of100">of 100</span></p>
               <div class="bar"><i id="flesch-gauge"></i></div>
               <p id="flesch-desc"></p>
             </div>
             <div class="gauge">
-              <p class="label">Grade Level</p>
+              <p class="label" data-t="gradeLevel">Grade Level</p>
               <p><b id="grade-level"></b></p>
               <div class="bar"><i id="grade-gauge"></i></div>
               <p id="grade-desc"></p>
             </div>
           </div>
           <dl class="facts">
-            <div><dt>Avg. Word Length</dt><dd id="avg-word-length"></dd></div>
-            <div><dt>Avg. Sentence Length</dt><dd id="avg-sentence-length"></dd></div>
-            <div><dt>Complex Words</dt><dd id="complex-words"></dd></div>
+            <div><dt data-t="wordLength">Avg. Word Length</dt><dd id="avg-word-length"></dd></div>
+            <div><dt data-t="sentenceLength">Avg. Sentence Length</dt><dd id="avg-sentence-length"></dd></div>
+            <div><dt data-t="complexWords">Complex Words</dt><dd id="complex-words"></dd></div>
           </dl>
-          <p class="hint">Made for English texts.</p>
+          <p class="hint" data-t="madeForEnglish">Made for English texts.</p>
         </div>
       </section>
 
       <section>
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-frequency"/></svg>Word &amp; Character Frequency</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-frequency"/></svg><span data-t="frequency">Word &amp; Character Frequency</span></h2>
         <fieldset class="choices">
-          <legend class="unseen">What to show</legend>
-          <label class="frequency-tab" data-tab="words"><input type="radio" name="frequency" value="words" checked><span>Words</span></label>
-          <label class="frequency-tab" data-tab="letters"><input type="radio" name="frequency" value="letters"><span>Letters</span></label>
-          <label class="frequency-tab" data-tab="punctuation"><input type="radio" name="frequency" value="punctuation"><span>Punctuation</span></label>
-          <label class="frequency-tab" data-tab="symbols"><input type="radio" name="frequency" value="symbols"><span>Symbols</span></label>
+          <legend class="unseen" data-t="whatToShow">What to show</legend>
+          <label class="frequency-tab" data-tab="words"><input type="radio" name="frequency" value="words" checked><span data-t="words">Words</span></label>
+          <label class="frequency-tab" data-tab="letters"><input type="radio" name="frequency" value="letters"><span data-t="letters">Letters</span></label>
+          <label class="frequency-tab" data-tab="punctuation"><input type="radio" name="frequency" value="punctuation"><span data-t="punctuation">Punctuation</span></label>
+          <label class="frequency-tab" data-tab="symbols"><input type="radio" name="frequency" value="symbols"><span data-t="symbols">Symbols</span></label>
         </fieldset>
         <ol class="top-characters" id="frequency"></ol>
         <p class="hint" id="frequency-about"></p>
       </section>
 
       <section>
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-html"/></svg>HTML Detection</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-html"/></svg><span data-t="htmlDetection">HTML Detection</span></h2>
         <dl class="facts">
-          <div><dt>HTML Tags</dt><dd id="html-tags-count">0</dd></div>
-          <div><dt>Code Blocks</dt><dd id="code-blocks-count">0</dd></div>
+          <div><dt data-t="htmlTags">HTML Tags</dt><dd id="html-tags-count">0</dd></div>
+          <div><dt data-t="codeBlocks">Code Blocks</dt><dd id="code-blocks-count">0</dd></div>
         </dl>
-        <label class="check"><input type="checkbox" id="exclude-html"><span>Exclude HTML from counts</span></label>
+        <label class="check"><input type="checkbox" id="exclude-html"><span data-t="excludeHtml">Exclude HTML from counts</span></label>
         <div class="buttons">
-          <button type="button" class="button" id="extract-text-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-filter"/><use class="only-new" href="#i-filter"/></svg>Extract Plain Text</button>
+          <button type="button" class="button" id="extract-text-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-filter"/><use class="only-new" href="#i-filter"/></svg><span data-t="extractText">Extract Plain Text</span></button>
         </div>
       </section>
 
       <section>
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-history"/></svg>Text History</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-history"/></svg><span data-t="textHistory">Text History</span></h2>
         <ul class="history" id="history-list"></ul>
         <p class="hint" id="history-about"></p>
         <div class="buttons">
-          <button type="button" class="button" id="save-text-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-save"/><use class="only-new" href="#i-save"/></svg>Save Current Text</button>
-          <button type="button" class="button" id="compare-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-compare"/><use class="only-new" href="#i-compare"/></svg>Compare Two</button>
+          <button type="button" class="button" id="save-text-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-save"/><use class="only-new" href="#i-save"/></svg><span data-t="saveText">Save Current Text</span></button>
+          <button type="button" class="button" id="compare-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-compare"/><use class="only-new" href="#i-compare"/></svg><span data-t="compareTwo">Compare Two</span></button>
         </div>
       </section>
 
       <section>
-        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-filters"/></svg>Text Filtering</h2>
+        <h2><svg class="icon only-simple" aria-hidden="true"><use href="#s-filters"/></svg><span data-t="textFiltering">Text Filtering</span></h2>
         <div class="chips">
-          <label><input type="checkbox" id="filter-punctuation"><span>Remove punctuation</span></label>
-          <label><input type="checkbox" id="filter-numbers"><span>Remove numbers</span></label>
-          <label><input type="checkbox" id="filter-stopwords"><span>Remove common words</span></label>
+          <label><input type="checkbox" id="filter-punctuation"><span data-t="removePunctuation">Remove punctuation</span></label>
+          <label><input type="checkbox" id="filter-numbers"><span data-t="removeNumbers">Remove numbers</span></label>
+          <label><input type="checkbox" id="filter-stopwords"><span data-t="removeCommonWords">Remove common words</span></label>
         </div>
         <div class="buttons">
-          <button type="button" class="button" id="apply-filters-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-filter"/><use class="only-new" href="#i-filter"/></svg>Apply Filters</button>
-          <button type="button" class="button is-quiet" id="reset-filters-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-undo"/><use class="only-new" href="#i-undo"/></svg>Reset</button>
+          <button type="button" class="button" id="apply-filters-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-filter"/><use class="only-new" href="#i-filter"/></svg><span data-t="applyFilters">Apply Filters</span></button>
+          <button type="button" class="button is-quiet" id="reset-filters-btn" disabled><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-undo"/><use class="only-new" href="#i-undo"/></svg><span data-t="reset">Reset</span></button>
         </div>
       </section>
     </div>
 
     <div class="buttons actions">
-      <button type="button" class="button is-hot" id="copy-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-copy"/><use class="only-new" href="#i-copy"/></svg>Copy Stats</button>
-      <button type="button" class="button is-quiet" id="clear-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-clear"/><use class="only-new" href="#i-clear"/></svg>Clear</button>
+      <button type="button" class="button is-hot" id="copy-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-copy"/><use class="only-new" href="#i-copy"/></svg><span data-t="copyStats">Copy Stats</span></button>
+      <button type="button" class="button is-quiet" id="clear-btn"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-clear"/><use class="only-new" href="#i-clear"/></svg><span data-t="clear">Clear</span></button>
     </div>
   </main>
 
   <footer class="foot">
-    <a id="rate-link" href="https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-star"/><use class="only-new" href="#i-star"/></svg>Rate it</a>
-    <a href="privacy.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-lock"/><use class="only-new" href="#i-lock"/></svg>Privacy</a>
-    <a href="https://textinsights.imshyam.in" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-home"/><use class="only-new" href="#i-home"/></svg>Website</a>
+    <a id="rate-link" href="https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-star"/><use class="only-new" href="#i-star"/></svg><span data-t="rateIt">Rate it</span></a>
+    <a href="privacy.html" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-lock"/><use class="only-new" href="#i-lock"/></svg><span data-t="privacy">Privacy</span></a>
+    <a href="https://textinsights.imshyam.in" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-home"/><use class="only-new" href="#i-home"/></svg><span data-t="website">Website</span></a>
+    <label class="language"><span class="unseen" data-t="language">Language</span><select id="language"></select></label>
   </footer>
 
-  <div class="toast-notification" role="status"><span></span><button type="button" hidden><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-undo"/><use class="only-new" href="#i-undo"/></svg>Undo</button></div>
+  <div class="toast-notification" role="status"><span></span><button type="button" hidden><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-undo"/><use class="only-new" href="#i-undo"/></svg><span data-t="undo">Undo</span></button></div>
 
   <dialog id="comparison" aria-labelledby="comparison-title">
     <div class="line">
-      <h2 id="comparison-title">Text Comparison</h2>
-      <button type="button" class="button is-small" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-close"/><use class="only-new" href="#i-close"/></svg></button>
+      <h2 id="comparison-title" data-t="comparison">Text Comparison</h2>
+      <button type="button" class="button is-small" data-close aria-label="Close" data-t-label="close"><svg class="icon" aria-hidden="true"><use class="only-simple" href="#s-close"/><use class="only-new" href="#i-close"/></svg></button>
     </div>
     <table>
-      <thead><tr><td></td><th scope="col" id="comparison-first"></th><th scope="col" id="comparison-second"></th><th scope="col">Change</th></tr></thead>
+      <thead><tr><td></td><th scope="col" id="comparison-first"></th><th scope="col" id="comparison-second"></th><th scope="col" data-t="change">Change</th></tr></thead>
       <tbody></tbody>
     </table>
   </dialog>

@@ -27,7 +27,7 @@
   globalThis.startup = {
     // An empty popup that works is better than none, so a storage that fails counts as an empty one.
     saved: Promise.all([
-      chrome.storage.local.get(['look', 'theme', 'darkTheme', 'savedText', 'savedAt', 'proStatus', 'readingSpeed']).catch(() => ({})),
+      chrome.storage.local.get(['language', 'look', 'theme', 'darkTheme', 'savedText', 'savedAt', 'proStatus', 'readingSpeed']).catch(() => ({})),
       chrome.storage.session.get('selected').catch(() => ({})),
     ]).then(([saved, { selected }]) => {
       // `selected` comes from the right click, when the storage was too full for it.
