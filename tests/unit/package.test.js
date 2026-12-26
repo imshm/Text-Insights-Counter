@@ -50,3 +50,8 @@ test('every file that is named exists, and every file is used', () => {
   for (const file of named) assert.ok([file, `lib/${file}`, file.replace(/^\.\.\//, '')].some((place) => existsSync(path.join(dir, place))), `${file} is missing`);
   for (const file of files) if (!['manifest.json', 'fonts/LICENSE.txt'].includes(file) && !byLanguage(file)) assert.ok([...named].some((name) => file.endsWith(name)), `${file} is not used`);
 });
+
+test('the private notes stay out of the public repository', () => {
+  const ignored = read('../.gitignore').split('\n');
+  for (const file of ['CLAUDE.local.md', '.claude/settings.local.json']) assert.ok(ignored.includes(file), file);
+});

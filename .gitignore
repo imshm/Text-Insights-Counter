@@ -4,3 +4,5 @@ node_modules/
 test-results/
 playwright-report/
 dist/
+CLAUDE.local.md
+.claude/settings.local.json

@@ -152,6 +152,8 @@ table('sentences', [
   ['La clase empieza a las 5 p. m. Trae tu libro.', 2],
   ['Vivió en EE.UU. durante años.', 1],
   ['Paul Smith et H. G. Wells sont là.', 1],
+  ['Prof. Dr. h.c. mult. Meier kommt.', 1],
+  ['Dr.-Ing. Weber und Dipl.-Ing. Braun kommen.', 1],
 
   // what can stand directly behind the end mark
   ['Paris is the capital of France.[1] It has two million people.[2][3] The city is old.', 3],

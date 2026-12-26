@@ -92,7 +92,7 @@ const NEVER_LAST = list([
   'डॉ डा प्रो पं कु स्व मि इंजी उदा प्रा लि रु रू', // Hindi
   'sra srta sres sras dra dres profa dña lic ing arq gral cnel tte sgto mons excmo excma sto sta av avda pza ctra dpto depto p.ej ee cfr', // Spanish
   'sras srs drs dras enga exmo exma ilmo ilma exa pça maj p.ex séc sécs obs', // Portuguese
-  'hr fa dipl med rer nat jur phil hl z.b d.h u.a z.t bsp bzw bzgl vgl ggf ggü evtl sog inkl exkl zzgl abzgl einschl insb insbes ehem geb gez betr resp tel anm tsd mio mrd ca', // German
+  'hr fa dipl med rer nat jur phil mult habil hc hl z.b d.h u.a z.t bsp bzw bzgl vgl ggf ggü evtl sog inkl exkl zzgl abzgl einschl insb insbes ehem geb gez betr resp tel anm tsd mio mrd ca', // German
   'mm mme mmes mlle mlles mgr pr càd c.-à-d tél réf', // French
 ].join(' '));
 /** After one of these it does, when the next word begins with a capital letter. */
@@ -177,7 +177,7 @@ function endsSentence(text, from, stop, after, wrapped) {
     if (/^e[xj]$/.test(key) && /(?:^|\s)p\.\s?$/i.test(ahead)) return false; // p. ex., p. ej.
     // 5 ms, 3 mm and 10:30 h are units and not a title or the beginning of a name. 5 p. m. is one of the hours.
     const unit = /^(?:ms|mm|[hmsglt])$/.test(word) && (/\p{N}\s?$/u.test(ahead) || (key === 'm' && /\s[ap]\.\s?$/i.test(ahead)));
-    if (NEVER_LAST.has(key) && !unit) return false;
+    if ((NEVER_LAST.has(key) || /\.-ing$/.test(key)) && !unit) return false; // also Dr.-Ing.
     if (unit || SOMETIMES_LAST.has(key) || (DAYS.has(key) && /^\p{Lu}/u.test(word))) return !small && !number;
     if (BEFORE_NAMES.has(key) || isShortForm(word, ahead)) return !small && STARTERS.has(next.toLowerCase());
   } else if (/^[.…]+$/.test(marks)) {

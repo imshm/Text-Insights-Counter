@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm test *)",
+      "Bash(pnpm test:unit *)",
+      "Bash(pnpm test:browser *)",
+      "Bash(pnpm look *)",
+      "Bash(pnpm zip *)",
+      "Bash(pnpm live *)",
+      "Bash(pnpm pictures *)",
+      "Bash(node --test *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ],
+    "ask": ["Bash(git push *)"]
+  }
+}

@@ -1,0 +1,50 @@
+# Text Insights Counter
+
+A Chrome extension (Manifest V3) that counts text: in its popup, and with a right-click on selected text. Plain JavaScript, no build step, no packages inside the extension. The website https://textinsights.imshyam.in is a second repository in the folder next to this one, `../textinsights-website`.
+
+**This repository is public.** No private data, no client names, no phone numbers, no keys, not in code, tests, commits or this file. What the store has right now, open decisions and private links are in `CLAUDE.local.md` (not in git). Read it at the start and keep it up to date.
+
+## Where things are
+
+| Place | What |
+| --- | --- |
+| `extension/` | The extension. Load it unpacked from here, and only this folder goes into the zip |
+| `extension/startup.js` | Runs before the first frame: look, theme, the saved text |
+| `extension/popup.js`, `pro.js` | The text box and the numbers, and everything behind the PRO switch |
+| `extension/lib/counting.js` | Counts. No browser code in it, the website uses the same file |
+| `extension/texts/<language>.js`, `lib/languages.js`, `_locales/` | All texts, the list of languages, name and summary for Chrome |
+| `store/` | Texts and pictures for the store. Never part of the zip |
+| `tests/unit`, `tests/browser` | Node's own test runner, and Playwright with the real extension |
+
+## Commands
+
+- `pnpm test:unit` (2 seconds) and `pnpm test:browser` (the popup in both looks, about a minute), `pnpm test` runs both
+- `pnpm look` photographs the popup in both looks, light and dark, with and without PRO. `pnpm look de hi` for languages. **Open the pictures after every visible change**
+- `pnpm zip` makes `dist/text-insights-counter-<version>.zip`, `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in it
+- `pnpm pictures` makes the store pictures from the real popup, `--website` also those of the website
+- `pnpm live` says which version people get from the store right now
+
+## Rules
+
+- **A bug gets a failing test first**, then the fix.
+- **The simple look is the default for everybody.** People know it from version 1.1.0. One button switches to the new look. Both are the same page and the same code: `simple.css` or `look.css` with `new.css`, and the list `PLACES` in `popup.js` for the order of the blocks. Every change has to work in both.
+- **No text in the code.** Every text of the popup is in `extension/texts/`, in all languages. Tests check that none is missing and that it fits.
+- **User text never goes into the page as HTML** and nothing may contact the internet. The rules in the manifest (`connect-src 'none'`) stay as they are.
+- **No new permission without the owner's yes.** One that shows a warning switches the extension off for everybody until they agree.
+- **What people saved has to survive an update**, also from 1.1.0: `darkTheme`, `proStatus`, `savedText`, `textHistory` with numbers as ids.
+- **Only true claims** in the store, on the website and in the privacy text. The privacy text exists twice: `extension/privacy.html` and the page `/privacy` of the website. Change both.
+- Simple English in all texts, no long dashes. Pixel fonts have Latin letters only.
+
+## Good to know
+
+- Google Chrome ignores `--load-extension`, the tests need Playwright's Chromium (`pnpm exec playwright install chromium`).
+- Playwright does not list the real toolbar popup as a page. `tests/browser/right-click.spec.js` shows how to open it and look into it.
+- Chrome closes the popup without waiting for `chrome.storage`. That is why the last words also go into `localStorage` (`keepLastWords`).
+- `chrome.i18n` only knows the language of the browser, so the popup has its own small text module (`lib/texts.js`).
+- `Intl.Segmenter` counts characters, and words in scripts without spaces. It is not used for sentences: it only splits before a capital letter.
+
+## Git and releases
+
+- Work on a branch with the name of the next version (`v2.1`). `main` is the version that was submitted last. **Never push to `main` without the owner's yes.**
+- A tag `vX.Y.Z` means: this was submitted to the store. A number with a tag is used up.
+- The skills `release`, `add-language` and `fix-counting` have the steps for the usual jobs.
