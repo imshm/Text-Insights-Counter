@@ -29,8 +29,8 @@ const popupUrl = `chrome-extension://${new URL(worker.url()).host}/popup.html`;
 const shots = mkdtempSync(path.join(os.tmpdir(), 'pictures-'));
 
 /** A photo of the popup. `from` and `to` cut out the part between two blocks. */
-async function photo(name, look, theme, savedText, { pro = false, sections = null, focus = false } = {}) {
-  await worker.evaluate((values) => chrome.storage.local.set(values), { look, theme, savedText, savedAt: Date.now(), proStatus: pro ? 'active' : 'inactive', textHistory: SAVED });
+async function photo(name, look, theme, savedText, { pro = false, sections = null, focus = false, language = 'en' } = {}) {
+  await worker.evaluate((values) => chrome.storage.local.set(values), { language, look, theme, savedText, savedAt: Date.now(), proStatus: pro ? 'active' : 'inactive', textHistory: SAVED });
   const page = await context.newPage();
   await page.setViewportSize({ width: look === 'new' ? 400 : 380, height: 300 });
   await page.emulateMedia({ reducedMotion: 'reduce' }); // no bar that is still growing
@@ -58,6 +58,10 @@ await photo('simple-light', 'simple', 'light', TREE);
 await photo('simple-dark', 'simple', 'dark', TREE);
 await photo('new-light', 'new', 'light', TREE);
 await photo('new-dark', 'new', 'dark', TREE);
+// The same saying in other languages, for the picture that shows them.
+await photo('hindi', 'simple', 'dark', 'पेड़ लगाने का सबसे अच्छा समय बीस साल पहले था। दूसरा सबसे अच्छा समय अभी है! 🌳\n\nडॉ. शर्मा ने 3 पेड़ लगाए। क्या आप भी एक लगाएँगे?', { language: 'hi' });
+await photo('spanish', 'new', 'light', 'El mejor momento para plantar un árbol fue hace veinte años. ¡El segundo mejor momento es ahora! 🌳\n\n¿Quieres plantar uno?', { language: 'es' });
+await photo('german', 'new', 'dark', 'Die beste Zeit, einen Baum zu pflanzen, war vor zwanzig Jahren. Die zweitbeste Zeit ist jetzt! 🌳\n\nPflanzt du auch einen?', { language: 'de' });
 await photo('selected', 'simple', 'light', PARAGRAPH);
 await photo('tools-1', 'simple', 'light', STORY, { pro: true, sections: [1, 2] });
 await photo('tools-2', 'simple', 'light', STORY, { pro: true, sections: [3] });
@@ -127,8 +131,8 @@ await picture(out('screenshot-3.png'), 1280, 800, 'stack', `
   <div class="row" style="align-items:start;gap:28px">${popup('tools-1', 372)}${popup('tools-2', 372)}${popup('tools-3', 372)}</div>`);
 
 await picture(out('screenshot-4.png'), 1280, 800, 'stack', `
-  <h1 style="font-size:56px">Simple or new look, light or dark</h1>
-  <div class="row" style="align-items:start;gap:20px">${popup('simple-light', 288)}${popup('simple-dark', 288)}${popup('new-light', 288)}${popup('new-dark', 288)}</div>`);
+  <h1 style="font-size:56px">Two looks, six languages</h1>
+  <div class="row" style="align-items:start;gap:20px">${popup('simple-light', 288)}${popup('hindi', 288)}${popup('spanish', 288)}${popup('german', 288)}</div>`);
 
 await picture(out('screenshot-5.png'), 1280, 800, 'two', `
   <div><h1>Your text stays on your device</h1><ul class="points"><li>No server, it works offline</li><li>No access to the pages you visit</li><li>Reads a selection only when you ask</li><li>No tracking, no advertising</li></ul></div>

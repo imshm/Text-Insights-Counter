@@ -1,13 +1,13 @@
-# Chrome Web Store: texts and pictures for version 2.0.0
+# Chrome Web Store: texts and pictures for version 2.1.0
 
 Every grey block goes into one field. The names of the tabs and fields are the ones of the developer dashboard.
 This folder is not part of the zip. The pictures are made with `node tools/pictures.mjs` from the real extension.
 
 ## Tab "Package"
 
-Upload `dist/text-insights-counter-2.0.0.zip` (made with `pnpm zip`).
+Upload `dist/text-insights-counter-2.1.0.zip` (made with `pnpm zip`).
 
-Title and summary come out of the zip, there is no field for them:
+Title and summary come out of the zip, in every language. There is no field for them:
 
 - Title: **Text Insights Counter**
 - Summary (125 of 132 characters): Count characters, words, sentences and paragraphs. In the popup, or right-click any selected text. Works offline, no account.
@@ -25,6 +25,7 @@ ALWAYS THERE
 • The number of words on the icon in your toolbar
 • A simple look, and a new one with pixel letters. One button switches
 • Light, dark, or the same as your computer
+• In English, Hindi, Spanish, Portuguese, German and French. It starts in the language of your browser
 • Whatever you typed is still there when you open the popup again
 
 PRO TOOLS, ALL FREE
@@ -40,13 +41,6 @@ An emoji is one character. "Dr. Smith" does not end a sentence. Hindi sentences 
 PRIVATE
 Everything happens on your device. There is no server, no account, no tracking and no advertising. The extension has no access to the pages you visit. It reads your selection only at the moment you click "Count selected text". What you save stays in your browser, and you can delete it at any time.
 
-NEW IN VERSION 2
-• The right-click always shows the numbers of what you selected. Before, they could belong to something older
-• The permission to read all websites is gone
-• The popup opens at once, without a loading screen
-• New: characters without spaces, most used words, copying one number, a second look
-• Emoji, abbreviations and many languages are counted right
-
 QUESTIONS AND IDEAS
 https://textinsights.imshyam.in/support
 contact@textinsights.imshyam.in
@@ -56,6 +50,9 @@ contact@textinsights.imshyam.in
 
 **Language:** English
 
+At the top of this tab is a list of languages. The texts for Hindi, Spanish, Portuguese (Brazil), German and French are in
+`languages.md`. Choose a language there, paste its description, save, and go on with the next one. The pictures count for all languages.
+
 **Graphic assets**
 
 | Field | File | Size |
@@ -64,7 +61,7 @@ contact@textinsights.imshyam.in
 | Screenshot 1 | `screenshot-1.png` (counts while you type) | 1280 x 800 |
 | Screenshot 2 | `screenshot-2.png` (right-click any text) | 1280 x 800 |
 | Screenshot 3 | `screenshot-3.png` (PRO tools, all free) | 1280 x 800 |
-| Screenshot 4 | `screenshot-4.png` (both looks, light and dark) | 1280 x 800 |
+| Screenshot 4 | `screenshot-4.png` (two looks, six languages) | 1280 x 800 |
 | Screenshot 5 | `screenshot-5.png` (your text stays on your device) | 1280 x 800 |
 | Small promo tile | `promo-440x280.png` | 440 x 280 |
 | Marquee promo tile | `promo-1400x560.png` | 1400 x 560 |
@@ -107,7 +104,7 @@ Used together with activeTab to run one function that is part of the package: it
 **storage justification**
 
 ```text
-Keeps data on the device of the user with chrome.storage.local: the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
+Keeps data on the device of the user with chrome.storage.local: the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
 ```
 
 The field for host permissions should be gone, version 2.0.0 has none.

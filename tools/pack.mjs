@@ -9,8 +9,10 @@ const { version } = JSON.parse(readFileSync(path.join(root, 'extension/manifest.
 const dist = path.join(root, 'dist');
 const zip = path.join(dist, `text-insights-counter-${version}.zip`);
 
-rmSync(dist, { recursive: true, force: true });
-mkdirSync(dist);
+// The files of older versions stay, in case one of them has to be uploaded again.
+mkdirSync(dist, { recursive: true });
+rmSync(path.join(dist, 'unpacked'), { recursive: true, force: true });
+rmSync(zip, { force: true });
 cpSync(path.join(root, 'extension'), path.join(dist, 'unpacked'), { recursive: true, filter: (file) => path.basename(file) !== '.DS_Store' });
 // -X leaves out what only a Mac wants to know about the files
 execFileSync('zip', ['-r', '-X', '-9', '-q', zip, '.'], { cwd: path.join(dist, 'unpacked') });
