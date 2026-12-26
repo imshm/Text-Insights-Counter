@@ -46,7 +46,7 @@ https://textinsights.imshyam.in/support
 contact@textinsights.imshyam.in
 ```
 
-**Category:** Workflow & Planning (now it is Developer Tools)
+**Category:** Workflow & Planning
 
 **Language:** English
 
@@ -107,7 +107,7 @@ Used together with activeTab to run one function that is part of the package: it
 Keeps data on the device of the user with chrome.storage.local: the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
 ```
 
-The field for host permissions should be gone, version 2.0.0 has none.
+There is no field for host permissions, because the extension has none.
 
 **Are you using remote code?** No, I am not using remote code.
 

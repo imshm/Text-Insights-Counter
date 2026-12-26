@@ -14,7 +14,7 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 | `extension/lib/counting.js`, `sentences.js` | Count. No browser code in them, the website uses copies of both |
 | `extension/texts/<language>.js`, `lib/languages.js`, `_locales/` | All texts, the list of languages, name and summary for Chrome |
 | `store/` | Texts and pictures for the store. Never part of the zip |
-| `tests/unit`, `tests/browser` | Node's own test runner, and Playwright with the real extension. `tests/unit/everyday/` has 800 texts in six languages with the right numbers |
+| `tests/unit`, `tests/browser` | Node's own test runner, and Playwright with the real extension. `tests/unit/everyday/` has more than 1,000 texts in six languages with the right numbers |
 
 ## Commands
 
@@ -23,11 +23,11 @@ A Chrome extension (Manifest V3) that counts text: in its popup, and with a righ
 - `pnpm look` photographs the popup in both looks, light and dark, with and without PRO. `pnpm look de hi` for languages. **Open the pictures after every visible change**
 - `pnpm zip` makes `dist/text-insights-counter-<version>.zip`, `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in it
 - `pnpm pictures` makes the store pictures from the real popup, `--website` also those of the website
-- `pnpm live` says which version people get from the store right now, `pnpm count < file.txt` counts a text with every version. Put the text into a file, a shell changes `$5`, `` ` `` and quotes
+- `pnpm live` says which version people get from the store right now, `pnpm count < file.txt` counts a text with every version, `pnpm count 'one' 'two'` several. Never between double quotes, the shell changes `$5` and `` ` ``
 
 ## Rules
 
-- **A bug gets a failing test first**, then the fix. Is the fix already there, then write the test now and show that it fails with the old file (`git show HEAD:<file>`).
+- **A bug gets a failing test first**, then the fix. Is the fix already there without a test, then write the test now and show that it fails with the old code (`git show <commit or tag>:<file>`).
 - **The simple look is the default for everybody.** People know it from version 1.1.0. One button switches to the new look. Both are the same page and the same code: `simple.css` or `look.css` with `new.css`, and the list `PLACES` in `popup.js` for the order of the blocks. Every change has to work in both.
 - **No text in the code.** Every text of the popup is in `extension/texts/`, in all languages. Tests check that none is missing and that it fits.
 - **User text never goes into the page as HTML** and nothing may contact the internet. The rules in the manifest (`connect-src 'none'`) stay as they are.

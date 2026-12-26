@@ -12,7 +12,7 @@ const list = (...lines) => new Set(lines.join(' ').split(' '));
 /** A full stop after one of these does not end the sentence: titles and short forms with more text behind them. */
 const NEVER_LAST = list(
   'mr mrs ms mx dr prof rev hon mt gen col capt lt sgt gov sen Rep univ vs cf viz eg ie e.g i.e', // English
-  'pvt smt shri asst addl Adv Dist Mohd Md M/s', // English in India
+  'pvt smt shri asst addl Adv Dist Dy Mohd Md M/s Ref Std Ans INT EXT', // English in India, and film scripts
   'डॉ डा प्रो पं कु स्व श्री मि इंजी उदा प्रा लि रु रू', // Hindi
   'ए बी सी डी ई एफ एच जे के एल एम एन ओ आर एस टी यू वी डब्ल्यू एक्स वाई जेड', // Hindi initials: के. एल. राहुल
   'sra srta sres sras dra dres profa dña lic arq gral cnel tte sgto mons excmo excma sto sta av avda pza ctra dpto depto p.ej ee cfr Ing Fco', // Spanish
@@ -26,7 +26,7 @@ const ALSO_INITIALS = list('जी पी आई');
 const AFTER_TITLE = list('med rer nat jur phil pol theol dent vet mult habil hc');
 /** After one of these it does, when the next word begins with a capital letter. */
 const SOMETIMES_LAST = list(
-  'etc inc ltd co corp dept govt regd est approx a.m p.m',
+  'etc inc ltd co corp dept regd est approx a.m p.m',
   'uu ud uds aprox a.c d.c s.a s.l ltda cía Cia ee.uu c.v cie j.-c',
   'usw usf u.ä o.ä n.chr v.chr chr jh jhdt e.v mwst',
 );
@@ -36,7 +36,7 @@ const DAYS = list('mon tue tues wed thu thur thurs fri sat sun jan feb mar apr j
 const SO_AND_DO = list('So Do');
 const OPEN_OR_NOT = list('zu geschlossen frei bis und ab von nur nach');
 /** A name can follow here, so a capital letter says nothing: St. John, Sr. García, Fr. Müller. Only a typical first word ends the sentence. */
-const BEFORE_NAMES = list('st ave rd blvd jr sr al u.a Hr Fr Fa Bros');
+const BEFORE_NAMES = list('st ave rd blvd jr sr al govt u.a Hr Fr Fa Bros');
 /** Short forms only in front of a number: No. 5, Fig. 3, Jan. 1 */
 const BEFORE_NUMBER = list(
   'no nos vol ch fig figs p pp pg sec art ed approx rs jan feb apr jun jul aug sep sept oct nov dec apt bldg ext', // English
@@ -51,7 +51,10 @@ const MONTHS_AND_WORDS = list('mar ago set out dez');
 const ALSO_WORDS = list('mind sec cap');
 const OWN = /(?:^|\s)(?:an?|the|this|that|my|your|his|her|our|their|never)\s$/i;
 /** Behind one of these a single letter is a name, not a short form: vitamin C, plan B. */
-const BEFORE_LETTER = list('vitamin plan grade type class option hepatitis appendix part section group team level size point phase category table figure letter');
+const BEFORE_LETTER = list(
+  'vitamin plan grade type class option hepatitis appendix part section group team level size point phase category table figure letter',
+  'vitamina vitamine plano bloco bloque categoria turma classe clase tipo grupo opção opción klasse gruppe typ kategorie groupe catégorie',
+);
 
 // ---------------------------------------------------------------- behind a number
 
@@ -88,17 +91,28 @@ const SAID_IN_FRENCH = /^\p{Ll}+-(?:t-)?(?:il|elle|ils|elles|on|je|nous|vous)(?!
 
 // ---------------------------------------------------------------- lines
 
-/** What begins a new line on purpose: "- milk", "1. milk", "a) milk", "✅ milk", "Monday: closed", "¿Vas?", an address. */
-const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+]\s|\p{Emoji_Presentation}|\p{N}{1,3}[.)]\s|\(?\p{L}[.)]\s|[¿¡]|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|https?:|www\.|\S+@\S+\.\S|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?(?:\s|$))/u;
+/** A label with a number: Step 2. Mix the flour. */
+const LABEL = /(?:^|\n)\s*(?:question|exercise|chapter|lesson|unit|step|part|section|article|rule|day|प्रश्न|उत्तर|पाठ|अध्याय|भाग|चरण|pregunta|ejercicio|capítulo|paso|parte|artículo|pergunta|exercício|passo|artigo|frage|aufgabe|kapitel|schritt|teil|artikel|exercice|chapitre|étape|partie)\s$/iu;
+/** What begins a new line on purpose: "- milk", "1. milk", "a) milk", "✅ milk", "Monday: closed", "¿Vas?", "(he sits down)", an address. */
+const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+]\s|\p{Emoji_Presentation}|\p{N}{1,3}[.)]\s|\(?\p{L}[.)]\s|[¿¡]|\([^()\n]{1,60}\)\s*(?:\n|$)|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|https?:|www\.|\S+@\S+\.\S|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?(?:\s|$))/u;
 /** A long line that ends with one of these goes on in the next one. */
 const GOES_ON = /\s(?:the|a|of|and|or|because|my|your|der|den|dem|des|ein|eine[nmrs]?|und|oder|von|vom|zum|zur|im|el|la|los|las|un|una|de|del|al|y|su|que|os|as|uma|e|ou|le|les|une|et|au|aux|और|या|कि|का|की|के|ने)$/u;
+/** Dear Anna, and in the next line the letter goes on in small letters. */
+const GREETING = /^(?:(?:[Dd]ear|[Hh]i|[Hh]ello|[Hh]ey|[Gg]ood (?:morning|afternoon|evening)|[Hh]allo|[Gg]uten (?:Tag|Morgen|Abend)|[Mm]oin|Servus|[Hh]ola|[Bb]uen[oa]s|[Oo]lá|[Oo]i|[Bb]om dia|[Bb]oa (?:tarde|noite)|[Bb]onjour|[Bb]onsoir|[Ss]alut|[Cc]oucou|Cher|Madame|Monsieur)(?!\p{L})|Liebe[rs]? \p{Lu}|Sehr geehrte|Estimad|Querid|Prezad|Car[oa]s? \p{Lu}|Chère?s? \p{Lu})[^!?]*,$/u;
+/** Short lines after a colon are a list, also in small letters. */
+const LIST_AFTER_COLON = /:[^\S\n]*(?:\n[^\n.!?…,;]{1,29})+$/;
 /** In a text without any capital letter the lines are messages or a list, unless they go on with one of these. */
 const JOINERS = list('and or but because y e pero porque que ou mas und oder aber weil dass et mais');
+const HINDI_JOINERS = list('और या लेकिन मगर पर कि तो');
 /** Shorter lines are never broken by a program. */
 const LONG = 30;
+/** In a PDF file not every letter is equally wide, so the full lines are not equally long. */
+const NEARLY = 0.92;
 
+/** Many people type | for the Hindi ।, because it is on every keyboard. In a table it stands behind other words. */
+const HINDI_BAR = String.raw`(?<=\s(?:है|हैं|हूँ|हूं|हो|था|थी|थे|थीं|गया|गई|गयी|गए|गये|रहा|रही|रहे|होगा|होगी|होंगे|हुआ|हुई|हुए|किया|दिया|लिया|आया|आई|आए|करें|करो|चाहिए|सकता|सकती|सकते|करता|करती|करते)\s?)\|{1,2}(?=\s|$)`;
 /** End marks with everything that closes behind them (quotes, brackets, emoji, footnotes like [1] or 1), or a line break, or an emoji in the place of the full stop. */
-const STOP = /([.!?…\p{Sentence_Terminal}]+)((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)/gu;
+const STOP = new RegExp(String.raw`([.!?…\p{Sentence_Terminal}]+|${HINDI_BAR})((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)`, 'gu');
 const NEXT_WORD = /[\p{Ps}\p{Pi}"'*_¿¡]*([\p{L}\p{M}]*)(\.?)/uy;
 const BLANK_LINE = /\n[^\S\n]*\n/;
 
@@ -146,7 +160,8 @@ function endsSentence(text, from, stop, after, lines) {
 
   if (marks === undefined) return !all.startsWith('\n') || endsLine(text, stop, behind, next, small, lines);
   const quoted = /^[ \u00a0\u202f]?[\p{Pe}\p{Pf}"'’“‘«‹*_]/u.test(closers);
-  if (gap === '' && (/^[.!?…]+$/.test(marks) || (quoted && next))) return false; // 3.14, example.com, ?q=1, “你好。”然后
+  if (gap === '' && quoted && next) return false; // “你好。”然后
+  if (gap === '' && /^[.!?…]+$/.test(marks) && !isSpaceMissing(text, stop.index, behind, next)) return false; // 3.14, example.com, ?q=1
   if (BLANK_LINE.test(gap)) return true;
   if (/^[:;,|/]/.test(behind)) return false; // Tél. : 01 23 45 67
   if (/^\p{N}/u.test(closers) && !/\s\S+\s/.test(text.slice(from, stop.index).trim())) return false; // Step.1 Open the app.
@@ -159,7 +174,7 @@ function endsSentence(text, from, stop, after, lines) {
     if (small && /[!?]/.test(marks) && (speaks || SAID_IN_FRENCH.test(behind))) return false; // — Viens ! dit Paul.
   }
   if (quoted && small) return false; // "Stop!" he said.
-  if (/^(?:[.…]{2,}|…)$/.test(marks)) return !small; // Wait... what?
+  if (/^(?:[.…]{2,}|…)$/.test(marks)) return !(small || HINDI_JOINERS.has(next) || (/^\p{Lo}/u.test(next) && text.endsWith(next, stop.index))); // Wait... what? मैं... मैं नहीं जानता।
   if (marks !== '.') return true;
 
   const before = text.slice(Math.max(from, stop.index - 40), stop.index);
@@ -168,6 +183,18 @@ function endsSentence(text, from, stop, after, lines) {
   if (isListNumber(text, stop.index - word.length, word.toLowerCase())) return false;
   const number = !newLine && (/^[+(]?\p{N}/u.test(behind) || /^\p{N}/u.test(closers));
   return !goesOnAfter(word, before.slice(0, before.length - word.length), { next, initial: dot !== '' && next.length === 1, dot: dot !== '', small, number, newLine, behind });
+}
+
+/**
+ * I like it.Please help. But not in Booking.Com, System.Out and anna.Smith@example.com
+ * @param {string} text @param {number} at The place of the full stop. @param {string} behind @param {string} next
+ */
+function isSpaceMissing(text, at, behind, next) {
+  if (!/^\p{Lu}(?:[\p{Ll}\s'’]|$)/u.test(behind)) return false;
+  const ahead = text.slice(Math.max(0, at - 40), at).match(/\S*$/)?.[0] ?? '';
+  if (/[/\\@=<>{}()]|^www/i.test(ahead + behind.match(/^\S*/)?.[0])) return false; // an address or a program
+  const word = ahead.match(/[\p{L}'’]+$/u)?.[0] ?? '';
+  return /^\p{Ll}[\p{Ll}'’]+$/u.test(word) || (/^\p{Lu}[\p{Ll}'’]+$/u.test(word) && STARTERS.has(next.toLowerCase()));
 }
 
 /**
@@ -198,7 +225,7 @@ function goesOnAfter(word, ahead, { next, initial, dot, small, number, newLine, 
   if (isIn(NEVER_LAST)) return /^\p{Lu}{2,}$/u.test(word) ? unlessStarter(false) : true; // Dr. Smith, but he lives in San Jose, CA.
   if (/\.-ing$/.test(key) || (AFTER_TITLE.has(word) && /\.\s?$/.test(ahead))) return true; // Dr.-Ing., Dr. med.
   if (ALSO_INITIALS.has(word)) return (dot && isInitial(next)) || isInitial(ahead.match(/([\p{L}\p{M}]+)\.\s?$/u)?.[1]);
-  if (newLine && !small) return false; // 12 Main St. and in the next line Boston
+  if (newLine && !small && !behind.startsWith('(')) return false; // 12 Main St. and in the next line Boston
 
   if ((key === 'min' || key === 'max') && !(word === 'Max' && /\p{L}\s$/u.test(ahead))) return number || (small && !STARTERS.has(first)); // the max. speed, but "wait a min. i am coming"
   if (/^[ap]\.m$/.test(key) && /^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|(?!IT$)[A-Z]{1,4}T|UTC)$/.test(next)) return true; // at 10 a.m. Monday, 5 p.m. EST
@@ -208,7 +235,7 @@ function goesOnAfter(word, ahead, { next, initial, dot, small, number, newLine, 
   if (isIn(SOMETIMES_LAST) || /\p{L}str$/u.test(key) || (DAYS.has(key) && /^\p{Lu}\p{Ll}/u.test(word))) return small || number;
   if ((key === 'm' && /\s[ap]\.\s?$/i.test(ahead)) || (key === 'c' && /\s[ad]\.\s?$/i.test(ahead))) return small || number; // 5 p. m., 476 d. C.
   if (/^[IVX]{2,}$/.test(word) || (word === 'I' && /\p{Lu}\p{Ll}+\s$/u.test(ahead))) return small; // Johannes Paul II. war Papst.
-  if (isIn(BEFORE_NAMES)) return unlessStarter();
+  if (isIn(BEFORE_NAMES)) return unlessStarter() && !/^["“„«]/.test(behind);
   return isShortForm(word, ahead) && unlessStarter(word.length > 1 || /\p{N}\s?$/u.test(ahead));
 }
 
@@ -236,9 +263,10 @@ function isShortForm(word, ahead) {
   return !BEFORE_LETTER.has(ahead.match(/(\p{L}+)\s$/u)?.[1].toLowerCase() ?? '');
 }
 
-/** The 1. or a. or iv. in front of a line in a list. @param {string} text @param {number} at @param {string} word */
+/** The 1. or 1.1. or a. or iv. or Q3. or Step 2. in front of a line. @param {string} text @param {number} at @param {string} word */
 function isListNumber(text, at, word) {
-  return /^(?:\p{N}{1,3}|\p{L}|[ivx]{1,5})$/u.test(word) && /(?:^|\n)[^\S\n]*$/.test(text.slice(Math.max(0, at - 20), at));
+  if (/^\p{N}{1,3}$/u.test(word) && LABEL.test(text.slice(Math.max(0, at - 24), at))) return true;
+  return /^(?:\p{L}?\p{N}{1,3}(?:\.\p{N}{1,3})*|\p{L}|[ivx]{1,5})$/u.test(word) && /(?:^|\n)[^\S\n]*$/.test(text.slice(Math.max(0, at - 20), at));
 }
 
 /**
@@ -248,15 +276,18 @@ function isListNumber(text, at, word) {
 function endsLine(text, stop, behind, next, small, { capitals, wrapped }) {
   if (BLANK_LINE.test(stop[0]) || NEW_LINE.test(behind)) return true;
   const line = text.slice(Math.max(0, stop.index - 40), stop.index).replace(/^[^]*\n/, '').trim();
-  if (line.endsWith(':')) return true; // Ingredients: and in the next line flour
-  if (wrapped.has(stop.index) || (line.length >= LONG && GOES_ON.test(line))) return false;
-  return !(small && (capitals || line.length >= LONG || line.endsWith(',') || JOINERS.has(next)));
+  if (wrapped.has(stop.index)) return false;
+  if (line.endsWith(':') || GREETING.test(line)) return true; // Ingredients: and in the next line flour
+  if (line.length >= LONG && (GOES_ON.test(line) || (line.endsWith(',') && /(?:(?:^|\s)\p{Ll}[^]*){3}/u.test(line)))) return false; // with three small words it is a poem and not an address
+  if (!small) return true;
+  if (JOINERS.has(next) || line.endsWith(',')) return false;
+  return LIST_AFTER_COLON.test(text.slice(Math.max(0, stop.index - 200), stop.index)) || !(capitals || line.length >= LONG);
 }
 
 /**
  * Line breaks that are only there because the line was full, as in emails and in text from a PDF file: the first word of the next line had no room any more.
  * That can be an accident, two lines of a list are often of the same length. So it needs a proof: one of the full lines goes on in small letters
- * or ends with a word like "the", or there are several of them in a script without capital letters.
+ * or ends with a word like "the". In a script without capital letters there have to be several long ones, or the । comes in the next line.
  * @param {string} text
  * @param {boolean} capitals
  */
@@ -280,11 +311,11 @@ function wrappedBreaks(text, capitals) {
       const { line, at } = block[i];
       const following = block[i + 1].line;
       const needed = line.length + 1 + (/^\S*/.exec(following)?.[0].length ?? 0);
-      if (needed <= longest) continue;
+      if (needed <= longest * NEARLY) continue;
       full.push({ at, length: line.length, needed });
       const [sign = ''] = /[\p{L}\p{N}]/u.exec(following.slice(0, 5)) ?? [];
       if (GOES_ON.test(line.slice(-12)) || (capitals && /\p{Ll}/u.test(sign))) proofs += 2;
-      else if (/[\p{Lo}\p{Ll}]/u.test(sign)) proofs += 1;
+      else if (/[\p{Lo}\p{Ll}]/u.test(sign) && line.length >= 45) proofs += /^\p{Lo}/u.test(sign) && !/[।.!?…]\S*$/.test(line) && following.includes('।') ? 2 : 1;
     }
     if (full.length < (block.length - 1) * 0.6) return;
     if (proofs < 2) { open.push(...full); return; }
@@ -298,11 +329,11 @@ function wrappedBreaks(text, capitals) {
     const end = text.indexOf('\n', start);
     const at = end < 0 ? text.length : end;
     const line = text.slice(start, at).trim();
-    if (!line || NEW_LINE.test(line.slice(0, 80))) { look(block); block = []; }
+    if (!line || NEW_LINE.test(line.slice(0, 80)) || (block.at(-1)?.line.endsWith(':') && !/^\p{Ll}/u.test(line))) { look(block); block = []; }
     if (line) block.push({ line, at });
     start = at + 1;
   }
   look(block);
-  for (const { at, length, needed } of open) if (length <= width * 1.15 && needed > width) found.add(at);
+  for (const { at, length, needed } of open) if (length <= width * 1.15 && needed > width * NEARLY) found.add(at);
   return found;
 }
