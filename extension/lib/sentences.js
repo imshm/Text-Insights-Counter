@@ -94,7 +94,7 @@ const SAID_IN_FRENCH = /^\p{Ll}+-(?:t-)?(?:il|elle|ils|elles|on|je|nous|vous)(?!
 /** A label with a number: Step 2. Mix the flour. */
 const LABEL = /(?:^|\n)\s*(?:question|exercise|chapter|lesson|unit|step|part|section|article|rule|day|प्रश्न|उत्तर|पाठ|अध्याय|भाग|चरण|pregunta|ejercicio|capítulo|paso|parte|artículo|pergunta|exercício|passo|artigo|frage|aufgabe|kapitel|schritt|teil|artikel|exercice|chapitre|étape|partie)\s$/iu;
 /** What begins a new line on purpose: "- milk", "1. milk", "a) milk", "✅ milk", "Monday: closed", "¿Vas?", "(he sits down)", an address. */
-const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+]\s|\p{Emoji_Presentation}|\p{N}{1,3}[.)]\s|\(?\p{L}[.)]\s|[¿¡]|\([^()\n]{1,60}\)\s*(?:\n|$)|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|https?:|www\.|\S+@\S+\.\S|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?(?:\s|$))/u;
+const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+](?:\s|$)|\p{Emoji_Presentation}|\p{N}{1,3}[.)](?:\s|$)|\(?\p{L}[.)](?:\s|$)|[¿¡]|\([^()\n]{1,60}\)\s*(?:\n|$)|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|https?:|www\.|\S+@\S+\.\S|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?(?:\s|$))/u;
 /** A long line that ends with one of these goes on in the next one. */
 const GOES_ON = /\s(?:the|a|of|and|or|because|my|your|der|den|dem|des|ein|eine[nmrs]?|und|oder|von|vom|zum|zur|im|el|la|los|las|un|una|de|del|al|y|su|que|os|as|uma|e|ou|le|les|une|et|au|aux|और|या|कि|का|की|के|ने)$/u;
 /** Dear Anna, and in the next line the letter goes on in small letters. */
@@ -110,9 +110,9 @@ const LONG = 30;
 const NEARLY = 0.92;
 
 /** Many people type | for the Hindi ।, because it is on every keyboard. In a table it stands behind other words. */
-const HINDI_BAR = String.raw`(?<=\s(?:है|हैं|हूँ|हूं|हो|था|थी|थे|थीं|गया|गई|गयी|गए|गये|रहा|रही|रहे|होगा|होगी|होंगे|हुआ|हुई|हुए|किया|दिया|लिया|आया|आई|आए|करें|करो|चाहिए|सकता|सकती|सकते|करता|करती|करते)\s?)\|{1,2}(?=\s|$)`;
+const HINDI_BAR = String.raw`(?<=(?<!\S)(?:है|हैं|हूँ|हूं|हो|था|थी|थे|थीं|गया|गई|गयी|गए|गये|रहा|रही|रहे|होगा|होगी|होंगे|हुआ|हुई|हुए|किया|दिया|लिया|आया|आई|आए|करें|करो|चाहिए|सकता|सकती|सकते|करता|करती|करते)\s?)\|{1,2}(?=\s|$)`;
 /** End marks with everything that closes behind them (quotes, brackets, emoji, footnotes like [1] or 1), or a line break, or an emoji in the place of the full stop. */
-const STOP = new RegExp(String.raw`([.!?…\p{Sentence_Terminal}]+|${HINDI_BAR})((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)`, 'gu');
+const STOP = new RegExp(String.raw`([.!?…\p{Sentence_Terminal}]+|${HINDI_BAR})((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\S\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)`, 'gu');
 const NEXT_WORD = /[\p{Ps}\p{Pi}"'*_¿¡]*([\p{L}\p{M}]*)(\.?)/uy;
 const BLANK_LINE = /\n[^\S\n]*\n/;
 

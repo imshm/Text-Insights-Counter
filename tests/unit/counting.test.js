@@ -399,6 +399,12 @@ table('sentences', [
   ["Department of Computer Science,\nUniversity of Delhi", 2],
   ["Le prix de la journée est fixé à 14 euros par enfant, transport\ncompris. Si cette somme pose un problème, parlez-en à la direction :\nune solution sera trouvée en toute discrétion.", 2],
 
+  [":D Then we left.", 1],
+  ["\n:D Then we left.", 1],
+  ["We won :D Then we left.", 2],
+  ["things to do\na)", 2],
+  ["है| ठीक है।", 2],
+
   // offices and schools in India, and film scripts
   ["He studies in a Govt. High School.", 1],
   ["Ref. No. 118", 1],
