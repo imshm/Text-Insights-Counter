@@ -50,6 +50,8 @@ const MONTHS_AND_WORDS = list('mar ago set out dez');
 /** And these are words when one of the small English words stands in front of them: never mind, a sec, your cap. */
 const ALSO_WORDS = list('mind sec cap');
 const OWN = /(?:^|\s)(?:an?|the|this|that|my|your|his|her|our|their|never)\s$/i;
+/** At 10 a.m. Monday, 5 p.m. EST, but "We close at 6 p.m. Sunday is our day off." */
+const BEHIND_THE_TIME = /^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(?! (?:is|was|will|has|we|I|you|he|she|they|it|the|my|our) )|(?!IT)[A-Z]{1,4}T|UTC)(?!\p{L})/u;
 /** Behind one of these a single letter is a name, not a short form: vitamin C, plan B. */
 const BEFORE_LETTER = list(
   'vitamin plan grade type class option hepatitis appendix part section group team level size point phase category table figure letter',
@@ -62,6 +64,8 @@ const BEFORE_LETTER = list(
 const UNITS = list('oz lb lbs tsp tbsp tbs pcs ft yd h m s g l t');
 const UNITS_AND_WORDS = list('ms mm cm km kg ml hl in min mins hr hrs sec secs');
 const AFTER_UNIT = list('of at per to and or on for each long wide tall high deep thick away until before after from with by de del por y e o ou à a et bei und oder pro lang breit hoch');
+/** 5 ft. 3 in., 1 hr. 30 min., but "He weighs 80 kg. 5 years ago it was 60." */
+const SMALLER_UNIT = /^\p{N}+\s?(?:mins?|secs?|in|oz|mm|cm|g|ml|s)(?!\p{L})/u;
 /** 60 W., 25 L., but in 1995 W. Brown left */
 const BIG_UNITS = list('W V L A');
 const UP_TO_999 = /(?:^|[^\p{N}])\p{N}{1,3}(?:[.,]\p{N}+)?\s?$/u;
@@ -93,8 +97,8 @@ const SAID_IN_FRENCH = /^\p{Ll}+-(?:t-)?(?:il|elle|ils|elles|on|je|nous|vous)(?!
 
 /** A label with a number: Step 2. Mix the flour. */
 const LABEL = /(?:^|\n)\s*(?:question|exercise|chapter|lesson|unit|step|part|section|article|rule|day|प्रश्न|उत्तर|पाठ|अध्याय|भाग|चरण|pregunta|ejercicio|capítulo|paso|parte|artículo|pergunta|exercício|passo|artigo|frage|aufgabe|kapitel|schritt|teil|artikel|exercice|chapitre|étape|partie)\s$/iu;
-/** What begins a new line on purpose: "- milk", "1. milk", "a) milk", "✅ milk", "Monday: closed", "¿Vas?", "(he sits down)", an address. */
-const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+](?:\s|$)|\p{Emoji_Presentation}|\p{N}{1,3}[.)](?:\s|$)|\(?\p{L}[.)](?:\s|$)|[¿¡]|\([^()\n]{1,60}\)\s*(?:\n|$)|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|https?:|www\.|\S+@\S+\.\S|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?(?:\s|$))/u;
+/** What begins a new line on purpose: "- milk", "1. milk", "a) milk", "✅ milk", "Monday: closed", "¿Vas?", "(he sits down)", or an address alone in its line. */
+const NEW_LINE = /^(?:[-–—*•·▪◦‣✓✔☐→+](?:\s|$)|\p{Emoji_Presentation}|\p{N}{1,3}[.)](?:\s|$)|\(?\p{L}[.)](?:\s|$)|[¿¡]|\([^()\n]{1,60}\)\s*(?:\n|$)|[\p{Lu}\p{Lo}][\p{L}\p{M} ]{1,24}:\s|(?:(?:https?:|www\.)\S*|\S+@\S+\.\S+|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?)[^\S\n]*(?:[|·•\n]|$))/u;
 /** A long line that ends with one of these goes on in the next one. */
 const GOES_ON = /\s(?:the|a|of|and|or|because|my|your|der|den|dem|des|ein|eine[nmrs]?|und|oder|von|vom|zum|zur|im|el|la|los|las|un|una|de|del|al|y|su|que|os|as|uma|e|ou|le|les|une|et|au|aux|और|या|कि|का|की|के|ने)$/u;
 /** Dear Anna, and in the next line the letter goes on in small letters. */
@@ -112,13 +116,13 @@ const NEARLY = 0.92;
 /** Many people type | for the Hindi ।, because it is on every keyboard. In a table it stands behind other words. */
 const HINDI_BAR = String.raw`(?<=(?<!\S)(?:है|हैं|हूँ|हूं|हो|था|थी|थे|थीं|गया|गई|गयी|गए|गये|रहा|रही|रहे|होगा|होगी|होंगे|हुआ|हुई|हुए|किया|दिया|लिया|आया|आई|आए|करें|करो|चाहिए|सकता|सकती|सकते|करता|करती|करते)\s?)\|{1,2}(?=\s|$)`;
 /** End marks with everything that closes behind them (quotes, brackets, emoji, footnotes like [1] or 1), or a line break, or an emoji in the place of the full stop. */
-const STOP = new RegExp(String.raw`([.!?…\p{Sentence_Terminal}]+|${HINDI_BAR})((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\S\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)`, 'gu');
+const STOP = new RegExp(String.raw`([.!?…\p{Sentence_Terminal}]+|${HINDI_BAR})((?:[\p{Pe}\p{Pf}"'’“‘«‹*_]|[ \u00a0\u202f]»(?![\p{L}\p{N}])|\[[\p{N}a-z]{1,4}\]|(?<=\p{Ll}{3}[.!?])\p{N}{1,2}(?=\s+\p{Lu})|[⁰¹²³⁴-⁹]|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])*)(\s*)|\n\s*|(?:(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f])(?!\p{Regional_Indicator})\p{Emoji_Presentation}[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f]*|[:;]-?[)(]|(?<=\S\s)[:;]-?[DP])[^\S\n]+(?=\p{Lu}\S*[^\S\n]+\S)`, 'gu');
 const NEXT_WORD = /[\p{Ps}\p{Pi}"'*_¿¡]*([\p{L}\p{M}]*)(\.?)/uy;
 const BLANK_LINE = /\n[^\S\n]*\n/;
 
 /** @param {string} text */
 export function countSentences(text) {
-  const capitals = /\p{Lu}/u.test(text);
+  const capitals = /\p{Lu}/u.test(text) && /\p{Ll}/u.test(text);
   const lines = { capitals, wrapped: wrappedBreaks(text, capitals) };
   const letter = /[\p{L}\p{N}]/gu;
   let letterAt = letter.exec(text)?.index ?? Infinity;
@@ -141,7 +145,7 @@ export function countSentences(text) {
   return count;
 }
 
-/** @typedef {{ capitals: boolean, wrapped: Set<number> }} Lines Has the text capital letters, and which line breaks are only there because the line was full? */
+/** @typedef {{ capitals: boolean, wrapped: Set<number> }} Lines Do capital letters say something (not when there are none, or nothing else), and which line breaks are only there because the line was full? */
 
 /**
  * @param {string} text
@@ -170,7 +174,7 @@ function endsSentence(text, from, stop, after, lines) {
   const speaks = /^\s*[—–]/.test(text.slice(from, from + 4));
   if (!newLine) {
     if ((speaks || quoted) && /^[—–] ?\p{Ll}/u.test(behind)) return false; // —¡Vámonos! —dijo Ana.
-    if (quoted && ((/[!?]/.test(marks) && SAID.test(behind)) || SAID_IN_HINDI.test(behind))) return false;
+    if (quoted && ((/[!?]/.test(marks) && SAID.test(behind)) || SAID_IN_HINDI.test(behind)) && !isIntroduced(text.slice(Math.max(from, stop.index - 400), stop.index))) return false;
     if (small && /[!?]/.test(marks) && (speaks || SAID_IN_FRENCH.test(behind))) return false; // — Viens ! dit Paul.
   }
   if (quoted && small) return false; // "Stop!" he said.
@@ -184,6 +188,9 @@ function endsSentence(text, from, stop, after, lines) {
   const number = !newLine && (/^[+(]?\p{N}/u.test(behind) || /^\p{N}/u.test(closers));
   return !goesOnAfter(word, before.slice(0, before.length - word.length), { next, initial: dot !== '' && next.length === 1, dot: dot !== '', small, number, newLine, behind });
 }
+
+/** He yelled "Fire!" Everyone screamed. Here the quote has its speaker already. @param {string} sentence */
+const isIntroduced = (sentence) => /\p{L}/u.test(sentence.slice(0, Math.max(0, ...['"', '“', '„', '«', '»'].map((quote) => sentence.lastIndexOf(quote)))));
 
 /**
  * I like it.Please help. But not in Booking.Com, System.Out and anna.Smith@example.com
@@ -218,8 +225,8 @@ function goesOnAfter(word, ahead, { next, initial, dot, small, number, newLine, 
   if (/^\s*p\.?[\s-]?[sd]$/i.test(ahead + word)) return true; // P.S., PS, P. D.
 
   if (/\p{N}\s?$/u.test(ahead)) {
-    if (UNITS_AND_WORDS.has(word)) return number || (small && AFTER_UNIT.has(first));
-    if (UNITS.has(word) || (BIG_UNITS.has(word) && UP_TO_999.test(ahead))) return small || number;
+    if (UNITS_AND_WORDS.has(word)) return SMALLER_UNIT.test(behind) || (small && AFTER_UNIT.has(first));
+    if (UNITS.has(word) || (BIG_UNITS.has(word) && UP_TO_999.test(ahead))) return SMALLER_UNIT.test(behind) || small;
     if (isIn(BEFORE_THINGS)) return unlessStarter();
   }
   if (isIn(NEVER_LAST)) return /^\p{Lu}{2,}$/u.test(word) ? unlessStarter(false) : true; // Dr. Smith, but he lives in San Jose, CA.
@@ -228,7 +235,7 @@ function goesOnAfter(word, ahead, { next, initial, dot, small, number, newLine, 
   if (newLine && !small && !behind.startsWith('(')) return false; // 12 Main St. and in the next line Boston
 
   if ((key === 'min' || key === 'max') && !(word === 'Max' && /\p{L}\s$/u.test(ahead))) return number || (small && !STARTERS.has(first)); // the max. speed, but "wait a min. i am coming"
-  if (/^[ap]\.m$/.test(key) && /^(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|(?!IT$)[A-Z]{1,4}T|UTC)$/.test(next)) return true; // at 10 a.m. Monday, 5 p.m. EST
+  if (/^[ap]\.m$/.test(key) && BEHIND_THE_TIME.test(behind)) return true; // at 10 a.m. Monday, 5 p.m. EST
   if (key === 'co' && /^(?:KG|OHG)/.test(next)) return true; // Meier GmbH & Co. KG
   if (SO_AND_DO.has(word) && OPEN_OR_NOT.has(next)) return true;
   if (/^[–-]/.test(behind) && (DAYS.has(key) || word === 'Do') && /^\p{Lu}\p{Ll}/u.test(word)) return true; // Mo. – Fr.
@@ -275,7 +282,8 @@ function isListNumber(text, at, word) {
  */
 function endsLine(text, stop, behind, next, small, { capitals, wrapped }) {
   if (BLANK_LINE.test(stop[0]) || NEW_LINE.test(behind)) return true;
-  const line = text.slice(Math.max(0, stop.index - 40), stop.index).replace(/^[^]*\n/, '').trim();
+  const tail = text.slice(Math.max(0, stop.index - 40), stop.index).replace(/^[^]*\n/, '').trim();
+  const line = capitals ? tail : tail.toLowerCase();
   if (wrapped.has(stop.index)) return false;
   if (line.endsWith(':') || GREETING.test(line)) return true; // Ingredients: and in the next line flour
   if (line.length >= LONG && (GOES_ON.test(line) || (line.endsWith(',') && /(?:(?:^|\s)\p{Ll}[^]*){3}/u.test(line)))) return false; // with three small words it is a poem and not an address
@@ -314,8 +322,9 @@ function wrappedBreaks(text, capitals) {
       if (needed <= longest * NEARLY) continue;
       full.push({ at, length: line.length, needed });
       const [sign = ''] = /[\p{L}\p{N}]/u.exec(following.slice(0, 5)) ?? [];
-      if (GOES_ON.test(line.slice(-12)) || (capitals && /\p{Ll}/u.test(sign))) proofs += 2;
-      else if (/[\p{Lo}\p{Ll}]/u.test(sign) && line.length >= 45) proofs += /^\p{Lo}/u.test(sign) && !/[।.!?…]\S*$/.test(line) && following.includes('।') ? 2 : 1;
+      const end = capitals ? line.slice(-12) : line.slice(-12).toLowerCase();
+      if (GOES_ON.test(end) || (capitals && /\p{Ll}/u.test(sign))) proofs += 2;
+      else if ((capitals ? /\p{Lo}/u : /\p{L}/u).test(sign) && line.length >= 45) proofs += /^\p{Lo}/u.test(sign) && !/[।.!?…]\S*$/.test(line) && following.includes('।') ? 2 : 1;
     }
     if (full.length < (block.length - 1) * 0.6) return;
     if (proofs < 2) { open.push(...full); return; }

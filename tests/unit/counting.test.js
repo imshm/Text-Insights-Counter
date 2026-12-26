@@ -405,6 +405,23 @@ table('sentences', [
   ["things to do\na)", 2],
   ["है| ठीक है।", 2],
 
+  // what the new rules did wrong at first
+  ["He weighs 80 kg. 5 years ago it was 60.", 2],
+  ["I ran 5 km. 3 friends came with me.", 2],
+  ["It takes 1 hr. 30 min. to get there.", 1],
+  ["He is 5 ft. 3 in. tall.", 1],
+  ["The baby weighs 7 lb. 5 oz. now.", 1],
+  ["We close at 6 p.m. Sunday is our day off.", 2],
+  ["We meet at 10 a.m. Monday in the park.", 1],
+  ["My trip to 🇫🇷 France and 🇩🇪 Germany was great.", 1],
+  ["ALL OUR SHOPS ARE CLOSED TODAY BECAUSE OF THE BAD WEATHER AND\nTHE ROADS ARE NOT SAFE.", 1],
+  ["MILK\nEGGS", 2],
+  ["You can find all the details at\nhttps://example.com/help and then call us.", 1],
+  ["Paula Romero\nhttps://example.com/paula\npaula@example.com", 3],
+  ["He yelled \"Fire!\" Everyone screamed and ran.", 2],
+  ["\"How are you? Where is it?\" Tom asked.", 2],
+  ["She said \"Wait!\" I said no.", 2],
+
   // offices and schools in India, and film scripts
   ["He studies in a Govt. High School.", 1],
   ["Ref. No. 118", 1],
