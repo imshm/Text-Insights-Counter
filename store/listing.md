@@ -28,7 +28,7 @@ ALWAYS THERE
 • A simple look, and a new one with pixel letters. One button switches
 • Light, dark, or the same as your computer
 • In English, Hindi, Spanish, Portuguese, German and French. It starts in the language of your browser
-• Whatever you typed is still there when you open the popup again
+• Your text is still there when you open the extension again, until you count another one
 
 PRO TOOLS, ALL FREE
 • Reading time for slow, average and fast readers

@@ -17,7 +17,7 @@ Text Insights Counter बताता है कि कोई टेक्स्
 • एक सादा लुक, और पिक्सेल अक्षरों वाला एक नया लुक। एक बटन से लुक बदलें
 • लाइट, डार्क, या आपके कंप्यूटर जैसा
 • अंग्रेज़ी, हिंदी, स्पैनिश, पुर्तगाली, जर्मन और फ़्रेंच में। शुरुआत आपके ब्राउज़र की भाषा से होती है
-• पॉपअप दोबारा खोलने पर आपका लिखा हुआ वहीं मिलता है
+• एक्सटेंशन दोबारा खोलने पर आपका टेक्स्ट वहीं मिलता है, जब तक आप कोई दूसरा टेक्स्ट न गिनें
 
 PRO टूल, सब मुफ़्त
 • धीमे, औसत और तेज़ पढ़ने वालों के लिए पढ़ने का समय
@@ -51,7 +51,7 @@ SIEMPRE A MANO
 • Un diseño simple y otro nuevo con letras de píxeles. Se cambia con un botón
 • Claro, oscuro o igual que tu equipo
 • En inglés, hindi, español, portugués, alemán y francés. Empieza en el idioma de tu navegador
-• Lo que escribiste sigue ahí cuando vuelves a abrir la ventana
+• Tu texto sigue ahí cuando vuelves a abrir la extensión, hasta que cuentes otro
 
 HERRAMIENTAS PRO, TODO GRATIS
 • Tiempo de lectura a velocidad lenta, media y rápida
@@ -85,7 +85,7 @@ SEMPRE À MÃO
 • Um visual simples e um novo, com letras em pixel art. Um botão alterna entre os dois
 • Tema claro, escuro ou igual ao do seu computador
 • Em inglês, hindi, espanhol, português, alemão e francês. Começa no idioma do seu navegador
-• O que você digitou continua lá quando você abre o pop-up de novo
+• Seu texto continua lá quando você abre a extensão de novo, até você contar outro
 
 FERRAMENTAS PRO, TODAS GRÁTIS
 • Tempo de leitura para quem lê devagar, em ritmo médio ou rápido
@@ -119,7 +119,7 @@ IMMER DABEI
 • Ein einfacher Look und ein neuer mit Pixelschrift. Ein Knopf wechselt zwischen beiden
 • Hell, dunkel oder so wie dein Computer
 • Auf Englisch, Hindi, Spanisch, Portugiesisch, Deutsch und Französisch. Am Anfang gilt die Sprache deines Browsers
-• Was du getippt hast, ist noch da, wenn du das Popup wieder öffnest
+• Dein Text bleibt da, bis du einen anderen zählst, auch wenn du die Erweiterung zwischendurch schließt
 
 PRO-TOOLS, ALLE GRATIS
 • Lesezeit bei langsamem, mittlerem und schnellem Lesetempo
@@ -153,7 +153,7 @@ TOUJOURS LÀ
 • Un style simple, et un nouveau avec des lettres en pixels. Un seul bouton pour passer de l’un à l’autre
 • Clair, sombre ou comme votre ordinateur
 • En anglais, hindi, espagnol, portugais, allemand et français. L’extension démarre dans la langue de votre navigateur
-• Ce que vous avez écrit est encore là quand vous rouvrez la fenêtre
+• Votre texte est encore là quand vous rouvrez l’extension, jusqu’à ce que vous en comptiez un autre
 
 OUTILS PRO, TOUS GRATUITS
 • Temps de lecture pour une vitesse lente, moyenne ou rapide
