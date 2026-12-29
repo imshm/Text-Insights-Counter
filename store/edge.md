@@ -16,8 +16,10 @@ Title and short description come out of the zip.
 | Large tile, every language | `screenshots/<language>/tile-1400x560.png` |
 | Screenshots, every language | `screenshots/<language>/1.png` to `5.png` |
 | Remote code | No |
-| Data usage | only "Website content", for the same reason as in `listing.md`. All statements below are ticked |
+| Data usage | no box. All statements below are ticked |
 | Privacy policy | `https://textinsights.imshyam.in/privacy/edge` |
+
+Why no box, when "Website content" is ticked in the Chrome Web Store: the same tick says something else here. Google writes that the extension "handles" website content, and wants that also for work on the device. The store of Microsoft would write "Personal data collected: Text Insights Counter disclosed it collects personal data" (looked at on 29 December 2026). That is not true, nothing leaves the device. Without a box it says "No personal data collected".
 
 Microsoft opens every address in these texts. A new page has to be live before its address goes into the form.
 
