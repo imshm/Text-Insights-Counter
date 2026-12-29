@@ -13,7 +13,8 @@ const saved = ([second, first]) => [{ id: 'b', savedAt: Date.UTC(2026, 11, 26, 9
 
 const context = await chromium.launchPersistentContext('', {
   channel: 'chromium', deviceScaleFactor: 2, viewport: { width: 400, height: 300 }, timezoneId: 'UTC', locale: 'en-US',
-  args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+  // Drawn with the graphics card, now and then a letter came out half filled, and no two runs gave the same pictures.
+  args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, '--disable-gpu'],
 });
 const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
 const popupUrl = `chrome-extension://${new URL(worker.url()).host}/popup.html`;
@@ -56,7 +57,7 @@ const icon = `data:image/svg+xml;base64,${Buffer.from(svg()).toString('base64')}
 const STYLE = `
   body { width: 100vw; height: 100vh; overflow: hidden; display: grid; align-items: center; color: var(--on-mat); }
   h1 { font-size: 66px; line-height: 1.08; text-wrap: balance; text-shadow: 4px 4px 0 var(--shade); }
-  p { font: 500 27px/1.42 var(--font-body); }
+  p { font: 500 27px/1.42 var(--font-body); text-wrap: pretty; }
   h1 + p { margin-top: 22px; }
   h1:lang(hi) { font-family: var(--font-body); font-weight: 800; line-height: 1.25; } /* the pixel letters have no Hindi */
   .popup { display: block; border: 3px solid var(--line); box-shadow: 10px 10px 0 var(--shade); }
