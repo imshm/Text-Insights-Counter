@@ -7,6 +7,8 @@ header { margin-bottom: 20px; }
 h1 { font-size: 46px; }
 h2 { margin: 34px 0 8px; font-size: 24px; }
 p + p, ul + p { margin-top: 10px; }
+/* startup.js says which store this copy came from. Each store has its own page on the website. */
+:root[data-store="edge"] .not-edge, :root:not([data-store="edge"]) .only-edge { display: none; }
 .date { margin-top: 6px; color: var(--soft); }
 .lead { margin-top: 18px !important; font-size: 20px; line-height: 1.5; }
 ul { display: grid; gap: 7px; margin-top: 10px; }

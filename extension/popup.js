@@ -211,11 +211,15 @@ for (const [code, { name }] of Object.entries(LANGUAGES)) {
   chooser.append(option);
 }
 
+const website = find('#website-link');
+const startPage = website.href;
+
 /** @param {unknown} chosen Nothing means the language of the browser. */
 async function speak(chosen) {
   await useLanguage(chosen);
   translatePage();
   chooser.value = languageNow();
+  website.href = languageNow() === 'en' ? startPage : startPage + languageNow();
 }
 
 chooser.addEventListener('change', async () => {
@@ -230,6 +234,11 @@ chooser.addEventListener('change', async () => {
   await pro.translate();
   showPro();
 });
+
+// ---------------------------------------------------------------- the links
+
+// A review belongs into the store this copy came from. The page has the address of the other one.
+if (document.documentElement.dataset.store === 'edge') find('#rate-link').href = `https://microsoftedge.microsoft.com/addons/detail/${chrome.runtime.id}`;
 
 // ---------------------------------------------------------------- start
 
@@ -265,7 +274,7 @@ for (const cell of cells) {
 find('#copy-btn').addEventListener('click', () => {
   countNow();
   const keys = ['characters', 'charactersNoSpaces', 'words', 'paragraphs', 'sentences', 'whitespace'];
-  copy(keys.map((key) => `${t(key)}: ${number(counts[key])}`).join('\n'), t('statsCopied'));
+  copy(keys.map((key) => t('copyLine', { name: t(key), number: number(counts[key]) })).join('\n'), t('statsCopied'));
 });
 
 find('#clear-btn').addEventListener('click', () => {

@@ -116,6 +116,13 @@ describe('the most used words', () => {
   });
 });
 
+describe('small words that were missing in a list', () => {
+  test('French: "a" (has) says as little as "ont" (have)', () => {
+    const text = 'Il a planté un arbre. Elle a planté une fleur, et ils ont ri.';
+    assert.deepEqual(topWords(text, wordFrequency(text), 'fr').map(({ item }) => item), ['planté', 'arbre', 'fleur', 'ri']);
+  });
+});
+
 describe('the popup page', () => {
   const page = read('popup.html');
   const code = ['popup.js', 'pro.js', 'lib/texts.js'].map(read).join('\n');

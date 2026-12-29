@@ -1,7 +1,7 @@
 // The real toolbar popup, opened by the real background script. Chrome's own menu can not be clicked from a test,
 // so the click event is sent by hand. The permission that a real click gives (activeTab) comes from a real icon click.
 import { chromium } from '@playwright/test';
-import { expect, extensionDir, test } from './fixtures.js';
+import { browserArgs, browserToTest, expect, extensionDir, test } from './fixtures.js';
 
 const click = (worker, info) => worker.evaluate(async (details) => {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -95,9 +95,9 @@ test('the menu entry is there after an update, also when the storage can not be 
 
 test('works in a tab that was open before the install', async ({ site }) => {
   const context = await chromium.launchPersistentContext('', {
-    channel: 'chromium',
+    ...browserToTest,
     ignoreDefaultArgs: ['--disable-extensions'],
-    args: ['--enable-unsafe-extension-debugging'],
+    args: [...browserArgs, '--enable-unsafe-extension-debugging'],
   });
   try {
     const page = await context.newPage();

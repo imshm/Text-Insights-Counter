@@ -72,6 +72,25 @@ test('numbers are written the way of the language', async ({ openPopup }) => {
   expect(await page.evaluate(() => window.copied)).toBe('1234');
 });
 
+test('copied numbers are written the way of the language', async ({ openPopup }) => {
+  const page = await openPopup({ language: 'fr', savedText: 'un deux' });
+  await copyButton(page).click();
+  // French wants a space before the colon, one at which no line breaks.
+  expect(await page.evaluate(() => window.copied)).toContain('Mots\u00A0: 2\n');
+  await chooser(page).selectOption('en');
+  await expect(copyButton(page)).toHaveText('Copy Stats');
+  await copyButton(page).click();
+  expect(await page.evaluate(() => window.copied)).toContain('Words: 2\n');
+});
+
+test('the link to the website leads to the page in the language of the popup', async ({ openPopup }) => {
+  const page = await openPopup({}, browserIn('de-AT'));
+  const website = page.locator('.foot').getByRole('link', { name: 'Website' });
+  await expect(website).toHaveAttribute('href', 'https://textinsights.imshyam.in/de');
+  await chooser(page).selectOption('en');
+  await expect(website).toHaveAttribute('href', 'https://textinsights.imshyam.in/');
+});
+
 test('the right-click menu follows', async ({ openPopup, worker }) => {
   await worker.evaluate(() => {
     globalThis.titles = [];

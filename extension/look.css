@@ -6,8 +6,8 @@
 @font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: block; src: url("fonts/pixelify-sans.woff2") format("woff2"); }
 @font-face { font-family: "Silkscreen"; font-weight: 400; font-display: block; src: url("fonts/silkscreen.woff2") format("woff2"); }
 @font-face { font-family: "Caveat"; font-weight: 700; font-display: block; src: url("fonts/caveat.woff2") format("woff2"); }
-/* Pixelify Sans draws digits, C and Z so that 22 reads as 88 and C as 0. Here they come from Silkscreen. */
-@font-face { font-family: "Pixel Digits"; font-weight: 400; font-display: block; src: url("fonts/silkscreen.woff2") format("woff2"); unicode-range: U+30-39, U+43, U+5A; }
+/* Pixelify Sans draws digits, B, C, G and Z so that 22 reads as 88 and B as G. Here they come from Silkscreen. */
+@font-face { font-family: "Pixel Digits"; font-weight: 400; font-display: block; src: url("fonts/silkscreen.woff2") format("woff2"); unicode-range: U+30-39, U+42-43, U+47, U+5A; }
 
 :root {
   --font-pix: "Pixel Digits", "Pixelify Sans", ui-monospace, monospace;

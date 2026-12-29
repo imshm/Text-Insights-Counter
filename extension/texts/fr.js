@@ -37,6 +37,7 @@ export default {
   copyNumber: 'Copier ce nombre',
   copied: 'Copié',
   numberCopied: 'Copié. {name} : {number}',
+  copyLine: '{name} : {number}',
   statsCopied: 'Stats copiées',
   copyFailed: 'La copie n’a pas fonctionné. Réessayez.',
 

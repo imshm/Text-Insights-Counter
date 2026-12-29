@@ -1,7 +1,7 @@
 {
   "name": {
     "message": "Text Insights Counter",
-    "description": "The name in the store and on chrome://extensions. It is the same in every language."
+    "description": "The name in the store and in the list of extensions. It is the same in every language."
   },
   "summary": {
     "message": "Count characters, words, sentences and paragraphs. In the popup, or right-click any selected text. Works offline, no account.",

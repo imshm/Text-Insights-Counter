@@ -1,4 +1,4 @@
-// Every test gets its own Chromium with the real extension in it. Google Chrome ignores --load-extension, Playwright's Chromium does not.
+// Every test gets its own Chromium with the real extension in it. Google Chrome ignores --load-extension, Playwright's Chromium and Microsoft Edge do not.
 import http from 'node:http';
 import path from 'node:path';
 import { test as base, chromium, expect } from '@playwright/test';
@@ -6,6 +6,11 @@ import { test as base, chromium, expect } from '@playwright/test';
 export { expect };
 /** `EXTENSION_DIR=dist/unpacked pnpm test:browser` tests what is really in the zip. */
 export const extensionDir = path.resolve(process.env.EXTENSION_DIR ?? path.join(import.meta.dirname, '../../extension'));
+
+/** `BROWSER_PATH=<the program>` runs the tests in Microsoft Edge instead. */
+const other = process.env.BROWSER_PATH;
+export const browserToTest = other ? { executablePath: other, headless: false } : { channel: 'chromium' };
+export const browserArgs = other ? ['--headless=new', '--no-first-run'] : [];
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>A page</title>
 <p>First line of the page.</p><p>Second line, with more words.</p>
@@ -15,13 +20,16 @@ export const test = base.extend({
   /** The look of the popup, set for the whole run in playwright.config.js. */
   look: ['simple', { option: true }],
 
-  context: async ({ colorScheme, contextOptions }, use) => {
+  /** Where the extension is loaded from. */
+  folder: [extensionDir, { option: true }],
+
+  context: async ({ colorScheme, contextOptions, folder }, use) => {
     const context = await chromium.launchPersistentContext('', {
-      channel: 'chromium',
+      ...browserToTest,
       viewport: { width: 400, height: 600 },
       colorScheme,
       ...contextOptions,
-      args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, '--enable-unsafe-extension-debugging'],
+      args: [...browserArgs, `--disable-extensions-except=${folder}`, `--load-extension=${folder}`, '--enable-unsafe-extension-debugging'],
     });
     // The tests must not touch the real clipboard of the computer they run on.
     await context.addInitScript(() => {
