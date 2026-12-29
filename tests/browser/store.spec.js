@@ -1,41 +1,45 @@
 // The same zip is in two stores. What people see has to fit the one their copy came from, and Microsoft wants no other browser named.
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { LANGUAGES } from '../../extension/lib/languages.js';
 import { expect, extensionDir, test } from './fixtures.js';
 
-const IN_CHROME_STORE = 'dbpnejmepldfddchgegioimjphpiipho';
-/** The public key of the Chrome Web Store for this extension, as it stands in every package from there. With it a folder gets the id of the store. */
-const KEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApQ6IGYA/23yq9FO9jcknnXlHWZpJccukUAvTrCZAocndstdXZO2d+3tdJCneFE0BJqC7sLO0G0VznFpcmx91j6os4dX0oYAQ7B/E4Zd3GGIjUfV++3spx2MqFpQm6F6zU1Z0ZtGLsfZSf8SBPq3pGPHll/ud5SEFnRbBp6UFy8cqgSfhlaAATXMQhVXohDkH6ZLCy0OLtw45h2oQBtPCdwjP2gqg9ju+rpQbQ/q7lmK1BPU7v8OHRHorq2O8lI4N0dgBHMwEMBNdINGbuUW6oMzgIij2OY8mDQ5lRdDaz1geEqMSkt+SopIBUzO3UtBDluxDxS8rmDewqPCJpKQN2QIDAQAB';
-
+/** Every store writes its own address for updates into the packages it gives out. That is how a copy knows where it came from. */
+const FROM = { chrome: 'https://clients2.google.com/service/update2/crx', edge: 'https://edge.microsoft.com/extensionwebstorebase/v1/crx' };
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
 const EDGE = `${CHROME} Edg/159.0.0.0`;
+const EDGE_ON_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36 EdgA/159.0.0.0';
 
-/** The folder of the extension, or a copy that has the id of the Chrome Web Store. */
-const folderOf = (isFromChromeStore) => async ({}, use, testInfo) => {
-  if (!isFromChromeStore) return use(extensionDir);
-  const copy = testInfo.outputPath('from-the-chrome-store');
+/** The folder of the extension, or a copy as this store gives it out. */
+const folderFrom = (store) => async ({}, use, testInfo) => {
+  if (!store) return use(extensionDir);
+  const copy = testInfo.outputPath('from-the-store');
   cpSync(extensionDir, copy, { recursive: true });
   const manifest = path.join(copy, 'manifest.json');
-  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), key: KEY }));
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), update_url: FROM[store] }));
   return use(copy);
 };
 
-for (const { name, userAgent, isFromChromeStore, isEdge } of [
-  { name: 'Chrome', userAgent: CHROME, isFromChromeStore: true, isEdge: false },
-  { name: 'Chrome, loaded from a folder', userAgent: CHROME, isFromChromeStore: false, isEdge: false },
-  { name: 'Edge, from the store of Microsoft', userAgent: EDGE, isFromChromeStore: false, isEdge: true },
+for (const { name, userAgent, from, store } of [
+  { name: 'Chrome', userAgent: CHROME, from: 'chrome', store: 'chrome' },
+  { name: 'Edge', userAgent: EDGE, from: 'edge', store: 'edge' },
   // Edge can install from the Chrome Web Store too. Then a review belongs there.
-  { name: 'Edge, from the Chrome Web Store', userAgent: EDGE, isFromChromeStore: true, isEdge: false },
+  { name: 'Edge with a copy from the Chrome Web Store', userAgent: EDGE, from: 'chrome', store: 'chrome' },
+  { name: 'Edge that says it is Chrome', userAgent: CHROME, from: 'edge', store: 'edge' },
+  // Whoever checks the extension for a store may load it from a folder. Then the browser decides.
+  { name: 'Chrome with a folder', userAgent: CHROME, from: null, store: 'chrome' },
+  { name: 'Edge with a folder', userAgent: EDGE, from: null, store: 'edge' },
+  { name: 'Edge on Android with a folder', userAgent: EDGE_ON_ANDROID, from: null, store: 'edge' },
+  { name: 'the browser that runs this test, with a folder', userAgent: undefined, from: null, store: process.env.BROWSER_PATH?.includes('Edge') ? 'edge' : 'chrome' },
 ]) {
   test.describe(name, () => {
-    test.use({ contextOptions: { userAgent }, folder: folderOf(isFromChromeStore) });
+    test.use({ contextOptions: { userAgent }, folder: folderFrom(from) });
 
     test('"Rate it" leads to the store the copy came from', async ({ openPopup, extensionId }) => {
-      expect(extensionId === IN_CHROME_STORE).toBe(isFromChromeStore);
       const page = await openPopup();
-      await expect(page.locator('#rate-link')).toHaveAttribute('href', isEdge
+      await expect(page.locator('#rate-link')).toHaveAttribute('href', store === 'edge'
         ? `https://microsoftedge.microsoft.com/addons/detail/${extensionId}`
-        : `https://chromewebstore.google.com/detail/text-insights-counter/${IN_CHROME_STORE}/reviews`);
+        : 'https://chromewebstore.google.com/detail/text-insights-counter/dbpnejmepldfddchgegioimjphpiipho/reviews');
     });
 
     test('the privacy page names no browser and leads to the policy for this store', async ({ context, extensionId }) => {
@@ -43,7 +47,24 @@ for (const { name, userAgent, isFromChromeStore, isEdge } of [
       await page.goto(`chrome-extension://${extensionId}/privacy.html`);
       expect(await page.locator('body').innerText()).not.toMatch(/chrome|google|edge/i);
       // only one of the two links is there, also for a screen reader
-      await expect(page.getByRole('link', { name: 'the same policy' })).toHaveAttribute('href', `https://textinsights.imshyam.in/privacy${isEdge ? '/edge' : ''}`);
+      await expect(page.getByRole('link', { name: 'the same policy' })).toHaveAttribute('href', `https://textinsights.imshyam.in/privacy${store === 'edge' ? '/edge' : ''}`);
     });
   });
 }
+
+test('somebody who does not read English finds the policy in the own language', async ({ context, worker, extensionId }) => {
+  for (const code of ['de', 'hi', 'en']) {
+    await worker.evaluate((language) => chrome.storage.local.set({ language }), code);
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${extensionId}/privacy.html`);
+    const own = page.getByRole('link', { name: LANGUAGES[code].name, exact: true });
+    if (code === 'en') {
+      await expect(page.getByRole('link', { name: 'the same policy' })).toBeVisible();
+      await expect(own).toHaveCount(0);
+    } else {
+      await expect(own).toHaveAttribute('href', new RegExp(`^https://textinsights\\.imshyam\\.in/${code}/privacy(/edge)?$`));
+      await expect(own).toHaveAttribute('lang', code);
+    }
+    await page.close();
+  }
+});

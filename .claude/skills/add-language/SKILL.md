@@ -33,12 +33,12 @@ Four questions before you start:
 
 1. `pnpm test`. One browser test per language finds texts that do not fit.
 2. `pnpm look <code>` and open both pictures.
-3. The languages are listed by name. Go through these places by hand, a search misses the translated ones: `store/listing.md`, **every** description in `store/languages.md`, the headline of screenshot 4 in `tools/pictures.mjs`, and `start.alwaysList` and the terms in **every** file of `src/texts/` in the website.
-4. `store/languages.md` gets the new description. It says the same as the English one, no fact more or less.
-5. `pnpm pictures` for screenshot 4. `pnpm sync` in the website when `sentences.js` changed.
+3. The languages are listed by name. Go through these places by hand, a search misses the translated ones: `store/listing.md`, **every** description in `store/languages.md`, the headline `looks` in **every** language of `tools/picture-texts.mjs`, and `start.alwaysList` and the terms in **every** file of `src/texts/` in the website.
+4. `store/languages.md` gets the new description. It says the same as the English one, no fact more or less, and names no browser. `store/edge.md` gets the search terms.
+5. `tools/picture-texts.mjs` gets the words for the pictures. `pnpm pictures <code>` makes them, and `pnpm pictures` once for all, because the number of languages stands in picture 4. `pnpm sync` in the website when `sentences.js` changed.
 6. The website, see below.
 7. `CLAUDE.local.md`: which languages there are, and that this one was not checked by a person.
-8. Skill `release`, part 1. In the dashboard the owner has to choose the language and paste its description.
+8. Skill `release`, part 1. In both dashboards the language has to be chosen, and its description and pictures go in.
 
 ## The website
 
@@ -46,6 +46,6 @@ It has the same languages as the extension, a test compares them. In `../textins
 
 1. `src/config/languages.ts`: one line. `region` writes the numbers, `also` is said to visitors whose browser speaks the language.
 2. `src/texts/<code>.ts`: a translation of `en.ts`, whose comments have the rules (lengths, the two examples, where a long word may break). Two lines in `src/texts/index.ts`. TypeScript and `tests/texts.spec.ts` say what is missing.
-3. A sample text in `TREES` in `tools/website-pictures.mjs` here, short enough for the text box. Then `pnpm pictures:website <code>` makes its five pictures, and `src/pictures/index.ts` gets six lines.
+3. `tree` in `tools/picture-texts.mjs` here is the text in the popup. `pnpm pictures:website <code>` makes its five pictures, and `src/pictures/index.ts` gets six lines.
 4. The addresses, the menu, the sitemap and the browser tests come by themselves. `pnpm build && pnpm test` there.
 5. Look at the pages on a phone and on a laptop. Other letters than ours need a rule like the one for Hindi in `src/app/globals.css`, the pixel font does not have them.

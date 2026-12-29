@@ -98,6 +98,8 @@ describe('the language of a few words', () => {
     ['The dog and the cat are in the sun.', 'hi', 'en'], ['The dog and the cat are in the sun.', 'de', 'en'], ['Der Hund und die Katze', 'en', 'de'],
     ['La casa es muy grande', 'en', 'es'], ['यह किताब बहुत अच्छी है', 'en', 'hi'], ['hello world', 'de', 'de'], ['No me', 'en', 'en'], ['', 'fr', 'fr'],
     ['Las Vegas trip', 'en', 'en'], ['La La Land', 'en', 'en'], ['Die hard', 'en', 'en'], ['On y va', 'en', 'fr'],
+    // "a" is a common word in French too, but it is one in English, Spanish and Portuguese as well
+    ['Rent a car', 'en', 'en'], ['A plus', 'en', 'en'], ['Give me a break', 'fr', 'en'], ['Voy a la playa', 'fr', 'es'],
   ]) test(`${JSON.stringify(text)} in a popup in ${popup} is ${expected}`, () => assert.equal(languageByWords(wordFrequency(text), popup), expected));
 });
 

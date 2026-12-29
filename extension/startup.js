@@ -16,10 +16,10 @@
     for (const { sheet, dataset } of document.querySelectorAll('link[data-look]')) sheet.disabled = dataset.look !== look;
   };
 
-  // The same zip is in the store of Chrome and in the one of Microsoft Edge, and in each the extension has another id.
-  // Edge can install from both, so the browser alone does not say it. A copy from a folder belongs to its browser.
-  const isFromEdge = /\bEdgA?\//.test(navigator.userAgent) && chrome.runtime.id !== 'dbpnejmepldfddchgegioimjphpiipho';
-  root.dataset.store = isFromEdge ? 'edge' : 'chrome';
+  // The same zip is in the Chrome Web Store and in the one of Microsoft Edge. Each store writes its own address for updates
+  // into the manifest. Edge can install from both, so only a copy from a folder, which has no address, goes by the browser.
+  const from = chrome.runtime.getManifest().update_url ?? navigator.userAgent;
+  root.dataset.store = /edge\.microsoft\.com|\bEdgA?\//.test(from) ? 'edge' : 'chrome';
 
   paint();
   dress(recall('look') === 'new' ? 'new' : 'simple');

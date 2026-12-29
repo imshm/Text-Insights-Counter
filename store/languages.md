@@ -12,8 +12,8 @@ Text Insights Counter बताता है कि कोई टेक्स्
 
 हमेशा मौजूद
 • छह संख्याएँ, जो लिखने के साथ-साथ बदलती हैं। किसी एक पर क्लिक करके उसे कॉपी करें, या सब एक साथ कॉपी करें
-• किसी भी पेज पर राइट-क्लिक मेन्यू, पहले से खुले टैब में भी
-• टूलबार के आइकॉन पर शब्दों की संख्या
+• वेबपेजों पर राइट-क्लिक मेन्यू, पहले से खुले टैब में भी
+• टूलबार के आइकन पर शब्दों की संख्या
 • एक सादा लुक, और पिक्सेल अक्षरों वाला एक नया लुक। एक बटन से लुक बदलें
 • लाइट, डार्क, या आपके कंप्यूटर जैसा
 • अंग्रेज़ी, हिंदी, स्पैनिश, पुर्तगाली, जर्मन और फ़्रेंच में। शुरुआत आपके ब्राउज़र की भाषा से होती है
@@ -46,7 +46,7 @@ Text Insights Counter muestra lo largo que es un texto: caracteres, palabras, or
 
 SIEMPRE A MANO
 • Seis números que cambian mientras escribes. Haz clic en uno para copiarlo, o cópialos todos
-• El menú del clic derecho en cualquier página, también en las pestañas que ya estaban abiertas
+• El menú del clic derecho en las páginas web, también en las pestañas que ya estaban abiertas
 • El número de palabras en el icono de tu barra de herramientas
 • Un diseño simple y otro nuevo con letras de píxeles. Se cambia con un botón
 • Claro, oscuro o igual que tu equipo
@@ -80,7 +80,7 @@ O Text Insights Counter mostra o tamanho de um texto: caracteres, palavras, fras
 
 SEMPRE À MÃO
 • Seis números que mudam enquanto você digita. Clique em um para copiar, ou copie todos
-• O menu do botão direito em qualquer página, também nas abas que já estavam abertas
+• O menu do botão direito em páginas da web, também nas abas que já estavam abertas
 • O número de palavras no ícone da barra de ferramentas
 • Um visual simples e um novo, com letras em pixel art. Um botão alterna entre os dois
 • Tema claro, escuro ou igual ao do seu computador
@@ -114,7 +114,7 @@ Text Insights Counter zeigt, wie lang ein Text ist: Zeichen, Wörter, Sätze, Ab
 
 IMMER DABEI
 • Sechs Zahlen, die beim Tippen mitlaufen. Ein Klick auf eine Zahl kopiert sie, oder du kopierst alle zusammen
-• Der Eintrag im Rechtsklick-Menü auf jeder Seite, auch in Tabs, die schon offen waren
+• Der Eintrag im Rechtsklick-Menü auf Webseiten, auch in Tabs, die schon offen waren
 • Die Anzahl der Wörter auf dem Symbol in der Symbolleiste
 • Ein einfacher Look und ein neuer mit Pixelschrift. Ein Knopf wechselt zwischen beiden
 • Hell, dunkel oder so wie dein Computer
@@ -122,7 +122,7 @@ IMMER DABEI
 • Was du getippt hast, ist noch da, wenn du das Popup wieder öffnest
 
 PRO-TOOLS, ALLE GRATIS
-• Lesezeit für langsames, mittleres und schnelles Lesen
+• Lesezeit bei langsamem, mittlerem und schnellem Lesetempo
 • Lesbarkeitswert und Klassenstufe (Flesch, für Englisch gemacht)
 • Was du am häufigsten verwendest: Wörter, Buchstaben, Satz- und Sonderzeichen
 • Satzzeichen, Ziffern, HTML oder Wörter wie „und“ entfernen und das wieder rückgängig machen
@@ -144,11 +144,11 @@ contact@textinsights.imshyam.in
 Summary: Compte les caractères, mots, phrases et paragraphes. Dans l’extension ou par clic droit sur une sélection. Hors ligne, sans compte.
 
 ```text
-Text Insights Counter montre la longueur d’un texte : caractères, mots, phrases, paragraphes et espaces. Écrivez ou collez quelque chose dans la fenêtre de l’extension. Ou sélectionnez un passage sur une page, faites un clic droit et choisissez « Compter le texte sélectionné ».
+Text Insights Counter montre la longueur d’un texte : caractères, mots, phrases, paragraphes et espaces. Écrivez ou collez quelque chose dans la fenêtre de l’extension. Ou sélectionnez un passage sur une page, faites un clic droit et choisissez « Compter le texte sélectionné ».
 
 TOUJOURS LÀ
 • Six nombres qui changent pendant que vous écrivez. Cliquez sur un nombre pour le copier, ou copiez-les tous
-• Le menu du clic droit sur toutes les pages, même dans les onglets déjà ouverts
+• Le menu du clic droit sur les pages web, même dans les onglets déjà ouverts
 • Le nombre de mots sur l’icône dans la barre d’outils
 • Un style simple, et un nouveau avec des lettres en pixels. Un seul bouton pour passer de l’un à l’autre
 • Clair, sombre ou comme votre ordinateur
@@ -158,15 +158,15 @@ TOUJOURS LÀ
 OUTILS PRO, TOUS GRATUITS
 • Temps de lecture pour une vitesse lente, moyenne ou rapide
 • Score de lisibilité et niveau scolaire (Flesch, conçu pour l’anglais)
-• Ce que vous utilisez le plus : mots, lettres, signes
+• Ce que vous utilisez le plus : mots, lettres, signes
 • Retirer la ponctuation, les chiffres, les mots courants ou le HTML, et annuler si besoin
 • Enregistrer jusqu’à cinq versions et en comparer deux
 
 COMPTER COMME UN HUMAIN
-Un emoji est un seul caractère. « M. Dupont » ne termine pas une phrase. Les phrases en hindi qui finissent par « । » sont reconnues, et le chinois, le japonais et le thaï fonctionnent aussi, même sans espaces.
+Un emoji est un seul caractère. « M. Dupont » ne termine pas une phrase. Les phrases en hindi qui finissent par « । » sont reconnues, et le chinois, le japonais et le thaï fonctionnent aussi, même sans espaces.
 
 VIE PRIVÉE
-Tout se passe sur votre appareil. Il n’y a ni serveur, ni compte, ni pistage, ni publicité. L’extension ne lit pas les pages que vous visitez. Elle lit votre sélection uniquement au moment où vous cliquez sur « Compter le texte sélectionné ». Ce que vous enregistrez reste dans votre navigateur, et vous pouvez le supprimer à tout moment.
+Tout se passe sur votre appareil. Il n’y a ni serveur, ni compte, ni pistage, ni publicité. L’extension ne lit pas les pages que vous visitez. Elle lit votre sélection uniquement au moment où vous cliquez sur « Compter le texte sélectionné ». Ce que vous enregistrez reste dans votre navigateur, et vous pouvez le supprimer à tout moment.
 
 QUESTIONS ET IDÉES (en anglais, s’il vous plaît)
 https://textinsights.imshyam.in/support

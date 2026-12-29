@@ -3,11 +3,12 @@ import { countText } from './lib/counting.js';
 import { showWords } from './lib/badge.js';
 import { LANGUAGES, languageFor } from './lib/languages.js';
 
+// Edge on Android has no right-click menu for extensions, so chrome.contextMenus can be missing.
 const MENU = 'countSelectedText';
 
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion = '' }) => {
   // After an update the menu entry is still there, and creating it twice is an error.
-  chrome.contextMenus.removeAll(async () => {
+  chrome.contextMenus?.removeAll(async () => {
     chrome.contextMenus.create({ id: MENU, title: await menuTitle(), contexts: ['selection'] });
   });
   showSavedText();
@@ -27,10 +28,10 @@ async function menuTitle() {
 }
 
 async function translateMenu() {
-  chrome.contextMenus.update(MENU, { title: await menuTitle() }, () => chrome.runtime.lastError); // no entry yet is no problem
+  chrome.contextMenus?.update(MENU, { title: await menuTitle() }, () => chrome.runtime.lastError); // no entry yet is no problem
 }
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== MENU) return;
   // Chrome's own version of the selection has no line breaks. It is good enough where the page can not be read.
   const text = (await readSelection(tab?.id, info.frameId)) || info.selectionText || '';

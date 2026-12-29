@@ -53,7 +53,7 @@ export const PICTURE_TEXTS = {
     story: {
       title: 'El hombre que cuenta árboles',
       before: 'Cada mañana, el viejo jardinero recorre el parque con una libreta pequeña. Cuenta los árboles, los pájaros y la gente que hay en los bancos.',
-      selected: 'En primavera los números crecen rápido. En otoño vuelven a bajar, y él también lo anota. Nadie le pidió que lo hiciera. Simplemente cree que contar con cuidado es una forma tranquila de prestar atención.',
+      selected: 'En primavera los números crecen rápido. En otoño vuelven a bajar, y él también lo anota. Nadie se lo pidió. Simplemente cree que contar con cuidado es una forma tranquila de prestar atención.',
       after: 'El año pasado plantó 14 árboles jóvenes cerca del río. Este año quiere plantar 20 árboles más.',
     },
     menu: ['Copiar', 'Imprimir…', 'Inspeccionar'],
@@ -65,15 +65,15 @@ export const PICTURE_TEXTS = {
   },
   pt: {
     tree: 'O melhor momento para plantar uma árvore foi há 20 anos. O segundo melhor é agora! 🌳\n\nO Dr. Lima plantou 3 árvores. E você?',
-    free: 'Grátis, sem criar conta',
+    free: 'Grátis, sem cadastro',
     typing: 'Conta enquanto você digita',
     typingAbout: 'Caracteres, palavras, frases e parágrafos. Clique em um número para copiar.',
     rightClick: 'Botão direito em qualquer texto',
     story: {
       title: 'O homem que conta árvores',
       before: 'Toda manhã, o velho jardineiro anda pelo parque com um caderninho. Ele conta as árvores, os pássaros e as pessoas nos bancos.',
-      selected: 'Na primavera, os números crescem rápido. No outono, diminuem de novo, e ele anota isso também. Ninguém pediu isso a ele. Ele acredita que contar com calma é uma forma de prestar atenção.',
-      after: 'No ano passado, ele plantou 14 árvores jovens perto do rio. Neste ano, quer plantar mais 20 árvores.',
+      selected: 'Na primavera, os números crescem rápido. No outono, diminuem de novo, e ele anota isso também. Ninguém pediu. Ele só acredita que contar com calma é uma forma de prestar atenção.',
+      after: 'No ano passado, ele plantou 14 mudas de árvores perto do rio. Neste ano, quer plantar mais 20 árvores.',
     },
     menu: ['Copiar', 'Imprimir…', 'Inspecionar'],
     tools: 'Ferramentas PRO, tudo grátis',
@@ -87,11 +87,11 @@ export const PICTURE_TEXTS = {
     free: 'Gratis, ohne Konto',
     typing: 'Zählt mit, während du tippst',
     typingAbout: 'Zeichen, Wörter, Sätze und Absätze. Ein Klick auf eine Zahl kopiert sie.',
-    rightClick: 'Rechtsklick auf jeden Text',
+    rightClick: 'Jeden Text per Rechtsklick zählen',
     story: {
       title: 'Der Mann, der Bäume zählt',
       before: 'Jeden Morgen geht der alte Gärtner mit einem kleinen Notizbuch durch den Park. Er zählt die Bäume, die Vögel und die Menschen auf den Bänken.',
-      selected: 'Im Frühling wachsen die Zahlen schnell. Im Herbst werden sie kleiner, und auch das schreibt er auf. Niemand hat ihn darum gebeten. Er glaubt, genaues Zählen ist eine stille Art von Aufmerksamkeit.',
+      selected: 'Im Frühling wachsen die Zahlen schnell. Im Herbst werden sie kleiner, und auch das schreibt er auf. Niemand bat ihn darum. Für ihn ist genaues Zählen eine stille Form der Aufmerksamkeit.',
       after: 'Letztes Jahr hat er am Fluss 14 junge Bäume gepflanzt. Dieses Jahr möchte er noch 20 Bäume pflanzen.',
     },
     menu: ['Kopieren', 'Drucken…', 'Untersuchen'],
@@ -104,7 +104,7 @@ export const PICTURE_TEXTS = {
   fr: {
     tree: 'Le meilleur moment pour planter un arbre\u00A0? Il y a 20 ans. Sinon, maintenant\u00A0! 🌳\n\nM. Dupont en a planté 3. Et vous\u00A0?',
     free: 'Gratuit, sans compte',
-    typing: 'Compte pendant que vous écrivez',
+    typing: 'Comptez tout en écrivant',
     typingAbout: 'Caractères, mots, phrases et paragraphes. Cliquez sur un nombre pour le copier.',
     rightClick: 'Un clic droit sur un texte suffit',
     story: {

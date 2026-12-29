@@ -44,7 +44,7 @@ Search terms: word counter, character counter, word count, letter count, sentenc
 
 ## Hindi (hi)
 
-Search terms: वर्ड काउंटर, कैरेक्टर काउंटर, शब्द गिनें, word counter, character counter, word count, पढ़ने का समय
+Search terms: word counter, character counter, वर्ड काउंटर, word count, कैरेक्टर काउंटर, शब्द गिनें, letter counter
 
 ## Spanish (es)
 
@@ -52,12 +52,12 @@ Search terms: contador de palabras, contador de caracteres, contar palabras, con
 
 ## Portuguese (Brazil) (pt_BR)
 
-Search terms: contador de palavras, contador de caracteres, contar palavras, contar letras, word counter, tempo de leitura, legibilidade
+Search terms: contador de palavras, contador de caracteres, contar palavras, contar caracteres, contador de letras, word counter, tempo de leitura
 
 ## German (de)
 
-Search terms: wörter zählen, zeichen zählen, wortzähler, zeichenzähler, word counter, lesezeit, lesbarkeit
+Search terms: wörter zählen, zeichen zählen, wortzähler, zeichenzähler, wörterzähler, word counter, lesezeit
 
 ## French (fr)
 
-Search terms: compteur de mots, compteur de caractères, compter les mots, nombre de mots, word counter, temps de lecture, lisibilité
+Search terms: compteur de mots, compteur de caractères, nombre de mots, nombre de caractères, compter les mots, temps de lecture, lisibilité

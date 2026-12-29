@@ -23,7 +23,7 @@ Text Insights Counter shows how long a text is: characters, words, sentences, pa
 
 ALWAYS THERE
 • Six numbers that follow while you type. Click one to copy it, or copy all of them
-• The right-click menu on any page, also in tabs that were already open
+• The right-click menu on web pages, also in tabs that were already open
 • The number of words on the icon in your toolbar
 • A simple look, and a new one with pixel letters. One button switches
 • Light, dark, or the same as your computer
@@ -34,7 +34,7 @@ PRO TOOLS, ALL FREE
 • Reading time for slow, average and fast readers
 • Readability score and school grade (Flesch, made for English)
 • What you use most: words, letters, signs
-• Take out punctuation, digits, filler words or HTML, and undo it
+• Take out punctuation, digits, common words or HTML, and undo it
 • Save up to five versions and compare two of them
 
 LIKE A PERSON WOULD COUNT
@@ -103,7 +103,7 @@ Used together with activeTab to run one function that is part of the package: it
 **storage justification**
 
 ```text
-Keeps data on the device of the user, in the storage of the extension (storage.local): the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
+Keeps data on the device of the user, in the storage of the extension: the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
 ```
 
 There is no field for host permissions, because the extension has none.

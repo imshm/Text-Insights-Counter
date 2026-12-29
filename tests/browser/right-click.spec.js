@@ -1,5 +1,7 @@
 // The real toolbar popup, opened by the real background script. Chrome's own menu can not be clicked from a test,
 // so the click event is sent by hand. The permission that a real click gives (activeTab) comes from a real icon click.
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { browserArgs, browserToTest, expect, extensionDir, test } from './fixtures.js';
 
@@ -81,7 +83,31 @@ test('puts the words of the selected text on the icon', async ({ context, worker
   await expect.poll(() => worker.evaluate(() => chrome.action.getBadgeText({}))).toBe('10');
 });
 
+test.describe('in a browser that has no right-click menu for extensions, like Edge on Android', () => {
+  test.use({
+    folder: async ({}, use, testInfo) => {
+      const copy = testInfo.outputPath('without-menu');
+      cpSync(extensionDir, copy, { recursive: true });
+      const file = path.join(copy, 'manifest.json');
+      const manifest = JSON.parse(readFileSync(file, 'utf8'));
+      // Without the permission the extension does not get chrome.contextMenus, as in a browser that does not have it.
+      writeFileSync(file, JSON.stringify({ ...manifest, permissions: manifest.permissions.filter((name) => name !== 'contextMenus') }));
+      await use(copy);
+    },
+  });
+
+  test('the background script starts all the same and puts the words of the saved text on the icon', async ({ worker }) => {
+    expect(await worker.evaluate(() => typeof chrome.contextMenus)).toBe('undefined');
+    await expect.poll(() => worker.evaluate(() => globalThis.serviceWorker.state)).toBe('activated');
+    await worker.evaluate(() => chrome.storage.local.set({ savedText: 'one two three', language: 'de' }));
+    await worker.evaluate(() => chrome.runtime.onInstalled.dispatch({ reason: 'install' }));
+    await expect.poll(() => worker.evaluate(() => chrome.action.getBadgeText({}))).toBe('3');
+  });
+});
+
 test('the menu entry is there after an update, also when the storage can not be read', async ({ worker }) => {
+  // This fresh copy is just being installed. Its own entry has to be there first, or it would be counted too.
+  await expect.poll(() => worker.evaluate(() => new Promise((done) => { chrome.contextMenus.update('countSelectedText', {}, () => done(!chrome.runtime.lastError)); }))).toBe(true);
   const made = await worker.evaluate(async () => {
     const titles = [];
     chrome.contextMenus.create = ({ title }) => titles.push(title);
