@@ -1,4 +1,4 @@
-import { expect, number, PRO, proReady, switchPro, test } from './fixtures.js';
+import { clickLabelOf, expect, number, PRO, proReady, switchPro, test } from './fixtures.js';
 
 const TEXT = 'The first text is short. It has two sentences.';
 const history = (worker) => worker.evaluate(async () => (await chrome.storage.local.get('textHistory')).textHistory ?? []);
@@ -63,7 +63,7 @@ test('the buttons take the text that is in the box now, also right after typing'
 test.describe('undo', () => {
   test('goes back one step, not to the beginning', async ({ openPopup }) => {
     const page = await openPopup({ ...PRO, savedText: 'one 2 three' });
-    await page.locator('#filter-numbers').check({ force: true });
+    await clickLabelOf(page, '#filter-numbers');
     await page.locator('#apply-filters-btn').click();
     await page.locator('#clear-btn').click();
     await page.locator('.toast-notification button').click();
@@ -74,9 +74,9 @@ test.describe('undo', () => {
     const page = await openPopup({ ...PRO, savedText: 'my own text', textHistory: [oldEntry(1, 'saved 1 text, really')] });
     await page.locator('.history-item button').first().click();
     await expect(page.locator('#text-input')).toHaveValue('saved 1 text, really');
-    await page.locator('#filter-numbers').check({ force: true });
+    await clickLabelOf(page, '#filter-numbers');
     await page.locator('#apply-filters-btn').click();
-    await page.locator('#filter-punctuation').check({ force: true });
+    await clickLabelOf(page, '#filter-punctuation');
     await page.locator('#apply-filters-btn').click();
     await expect(page.locator('#text-input')).toHaveValue('saved text really');
     await page.locator('#reset-filters-btn').click();
@@ -108,7 +108,7 @@ test.describe('deleting a saved text', () => {
 
 test('saving a text keeps the ticks for the comparison', async ({ openPopup }) => {
   const page = await openPopup({ ...PRO, savedText: 'a new text', textHistory: [oldEntry(2, 'two'), oldEntry(1, 'one')] });
-  for (const tick of await page.locator('.history-item input').all()) await tick.check({ force: true });
+  for (const label of await page.locator('.history-item label').all()) await label.click();
   await page.locator('#save-text-btn').click();
   await expect(page.locator('.history-item')).toHaveCount(3);
   await expect(page.locator('.history-item input:checked')).toHaveCount(2);
@@ -197,12 +197,12 @@ test.describe('removing HTML', () => {
   test('leaving it out of the numbers does not touch the text', async ({ openPopup }) => {
     const page = await openPopup({ ...PRO, savedText: HTML });
     await proReady(page);
-    await page.locator('#exclude-html').check({ force: true });
+    await clickLabelOf(page, '#exclude-html');
     await expect(number(page, 'word')).toHaveText('3');
     await expect(page.locator('#text-input')).toHaveValue(HTML);
     await page.locator('#text-input').fill('<i>something</i> else now');
     await expect(number(page, 'char')).toHaveText('18');
-    await page.locator('#exclude-html').uncheck({ force: true });
+    await clickLabelOf(page, '#exclude-html');
     await expect(page.locator('#text-input')).toHaveValue('<i>something</i> else now');
   });
 });
@@ -226,7 +226,7 @@ test.describe('filters', () => {
     const page = await openPopup({ ...PRO, savedText: 'one 2 three 4 five 6' });
     await proReady(page);
     await expect(page.locator('#avg-sentence-length')).toContainText('6');
-    await page.locator('#filter-numbers').check({ force: true });
+    await clickLabelOf(page, '#filter-numbers');
     await page.locator('#apply-filters-btn').click();
     await expect(number(page, 'word')).toHaveText('3');
     await expect(page.locator('#avg-sentence-length')).toContainText('3');
@@ -237,13 +237,13 @@ test.describe('filters', () => {
   test('can be undone, but never over a text typed later', async ({ openPopup }) => {
     const page = await openPopup({ ...PRO, savedText: 'one 2 three' });
     await proReady(page);
-    await page.locator('#filter-numbers').check({ force: true });
+    await clickLabelOf(page, '#filter-numbers');
     await page.locator('#apply-filters-btn').click();
     await expect(page.locator('#text-input')).toHaveValue('one three');
     await page.locator('#reset-filters-btn').click();
     await expect(page.locator('#text-input')).toHaveValue('one 2 three');
 
-    await page.locator('#filter-numbers').check({ force: true });
+    await clickLabelOf(page, '#filter-numbers');
     await page.locator('#apply-filters-btn').click();
     await page.locator('#text-input').fill('a completely new text');
     await page.locator('#reset-filters-btn').click({ force: true });

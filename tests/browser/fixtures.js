@@ -77,6 +77,12 @@ export const test = base.extend({
 
 export const number = (page, name) => page.locator(`#${name}-count .count-value`);
 
+/**
+ * Clicks on the words of a box or a choice, like a person. The box itself is drawn by its label. Playwright waits until the label
+ * stands still. A forced click on the box does not, and misses it when a block above is still growing.
+ */
+export const clickLabelOf = (page, box) => page.locator('label').filter({ has: page.locator(box) }).click();
+
 /** The PRO switch, however it is drawn. */
 export async function switchPro(page, on) {
   const toggle = page.locator('#pro-toggle');

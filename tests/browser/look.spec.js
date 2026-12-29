@@ -1,5 +1,5 @@
 // The simple look of version 1.1.0 stays the default. One button switches to the new look and back.
-import { expect, number, PRO, proReady, test } from './fixtures.js';
+import { clickLabelOf, expect, number, PRO, proReady, test } from './fixtures.js';
 
 const lookOf = (page) => page.evaluate(() => document.documentElement.dataset.look);
 const order = (page, ...selectors) => page.evaluate((list) => list.map((selector) => Math.round(document.querySelector(selector).getBoundingClientRect().top)), selectors);
@@ -35,7 +35,7 @@ test('both looks have the same buttons, and they still work after switching', as
   const before = await names();
   await page.locator('#look-btn').click();
   expect(await names()).toEqual(before);
-  await page.locator('#filter-numbers').check({ force: true });
+  await clickLabelOf(page, '#filter-numbers');
   await page.locator('#apply-filters-btn').click();
   await expect(page.locator('#text-input')).toHaveValue('one three');
 });

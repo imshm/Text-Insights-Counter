@@ -1,6 +1,6 @@
 // The popup speaks the language of the browser, or the one that was chosen.
 import { LANGUAGES } from '../../extension/lib/languages.js';
-import { expect, number, PRO, test } from './fixtures.js';
+import { clickLabelOf, expect, number, PRO, test } from './fixtures.js';
 
 const textsOf = async (code) => (await import(`../../extension/texts/${code}.js`)).default;
 /** Playwright can not change the language of the browser itself, so its answer is changed. */
@@ -117,7 +117,7 @@ test('a text gets the common words of its own language, and only English gets a 
 
 test('filters take the common words of the language of the text', async ({ openPopup }) => {
   const page = await openPopup({ ...PRO, savedText: 'La maison de mon père est dans la rue de l’école, et c’est une belle maison avec un grand jardin.' }, browserIn('en-US'));
-  await page.locator('#filter-stopwords').check({ force: true });
+  await clickLabelOf(page, '#filter-stopwords');
   await page.locator('#apply-filters-btn').click();
   await expect(page.locator('#text-input')).toHaveValue('maison père rue école, belle maison grand jardin.');
 });
@@ -126,7 +126,7 @@ test('a few English words are English in every popup', async ({ openPopup }) => 
   const page = await openPopup({ ...PRO, language: 'hi', savedText: 'The dog and the cat are in the sun.' });
   await expect(page.locator('#flesch-score')).toHaveText(/^\d+$/);
   await expect(page.locator('.top-character .character')).toHaveText(['dog', 'cat', 'sun']);
-  await page.locator('#filter-stopwords').check({ force: true });
+  await clickLabelOf(page, '#filter-stopwords');
   await page.locator('#apply-filters-btn').click();
   await expect(page.locator('#text-input')).toHaveValue('dog cat sun.');
 });
@@ -178,7 +178,7 @@ for (const code of Object.keys(LANGUAGES)) {
       ...PRO, language: code, savedText: 'The quick brown fox jumps over the lazy dog. <b>The dog</b> sleeps all day long, every day.',
       textHistory: [{ id: 'b', text: 'a second text that is very long '.repeat(2000), savedAt: Date.UTC(2026, 11, 26, 9, 45) }, { id: 'a', text: 'a first text', savedAt: 1 }],
     });
-    for (const tick of await page.locator('.history-item input').all()) await tick.check({ force: true });
+    for (const label of await page.locator('.history-item label').all()) await label.click();
     const outside = () => page.evaluate(() => {
       const found = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

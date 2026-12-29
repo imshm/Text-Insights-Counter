@@ -1,4 +1,4 @@
-import { expect, number, PRO, proReady, test } from './fixtures.js';
+import { clickLabelOf, expect, number, PRO, proReady, test } from './fixtures.js';
 
 const TEXT = 'Hello world. How are you?\n\nFine, thanks.';
 
@@ -157,7 +157,7 @@ test('a full storage does not stop the look and the theme, and the popup says so
     const used = await chrome.storage.local.getBytesInUse();
     await chrome.storage.local.set({ filler: 'x'.repeat(chrome.storage.local.QUOTA_BYTES - used - 12) });
   });
-  await page.locator('input[name="theme"][value="dark"]').check({ force: true });
+  await clickLabelOf(page, 'input[name="theme"][value="dark"]');
   await expect(page.locator('.toast-notification')).toContainText('storage of the browser is full');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   expect(errors).toEqual([]);
