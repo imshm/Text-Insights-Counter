@@ -1,11 +1,13 @@
-# Chrome Web Store: texts and pictures for version 2.1.0
+# Chrome Web Store: texts and pictures for version 2.1.1
 
 Every grey block goes into one field. The names of the tabs and fields are the ones of the developer dashboard.
-This folder is not part of the zip. The pictures are made with `node tools/pictures.mjs` from the real extension.
+This folder is not part of the zip. The pictures are made with `pnpm pictures` from the real extension.
+
+The store of Microsoft Edge gets the same zip, the same descriptions and the same pictures. So no text here names a browser, a test checks it. What is different there stands in `edge.md`.
 
 ## Tab "Package"
 
-Upload `dist/text-insights-counter-2.1.0.zip` (made with `pnpm zip`).
+Upload `dist/text-insights-counter-2.1.1.zip` (made with `pnpm zip`).
 
 Title and summary come out of the zip, in every language. There is no field for them:
 
@@ -39,7 +41,7 @@ LIKE A PERSON WOULD COUNT
 An emoji is one character. "Dr. Smith" does not end a sentence. Hindi sentences that end with "।" are found, and Chinese, Japanese and Thai work too, although they have no spaces.
 
 PRIVATE
-Everything happens on your device. There is no server, no account, no tracking and no advertising. The extension has no access to the pages you visit. It reads your selection only at the moment you click "Count selected text". What you save stays in your browser, and you can delete it at any time.
+Everything happens on your device. There is no server, no account, no tracking and no advertising. The extension does not read the pages you visit. It reads your selection only at the moment you click "Count selected text". What you save stays in your browser, and you can delete it at any time.
 
 QUESTIONS AND IDEAS
 https://textinsights.imshyam.in/support
@@ -51,22 +53,19 @@ contact@textinsights.imshyam.in
 **Language:** English
 
 At the top of this tab is a list of languages. The texts for Hindi, Spanish, Portuguese (Brazil), German and French are in
-`languages.md`. Choose a language there, paste its description, save, and go on with the next one. The pictures count for all languages.
+`languages.md`. Choose a language there, paste its description, save, and go on with the next one.
 
 **Graphic assets**
 
 | Field | File | Size |
 | --- | --- | --- |
 | Store icon | `icon-128.png` | 128 x 128 |
-| Screenshot 1 | `screenshot-1.png` (counts while you type) | 1280 x 800 |
-| Screenshot 2 | `screenshot-2.png` (right-click any text) | 1280 x 800 |
-| Screenshot 3 | `screenshot-3.png` (PRO tools, all free) | 1280 x 800 |
-| Screenshot 4 | `screenshot-4.png` (two looks, six languages) | 1280 x 800 |
-| Screenshot 5 | `screenshot-5.png` (your text stays on your device) | 1280 x 800 |
+| Localized screenshots, every language | `screenshots/<language>/1.png` to `5.png`: counts while you type, right-click any text, PRO tools, two looks and six languages, your text stays on your device | 1280 x 800 |
+| Global screenshots | none | |
 | Small promo tile | `promo-440x280.png` | 440 x 280 |
-| Marquee promo tile | `promo-1400x560.png` | 1400 x 560 |
+| Marquee promo tile | `screenshots/en/tile-1400x560.png` | 1400 x 560 |
 
-Delete the old screenshots first, five is the maximum. Leave the YouTube video empty.
+The store shows the pictures of a language first and the global ones behind them. So every language has five of its own, and the global ones go out. Leave the YouTube video empty.
 
 **Additional fields**
 
@@ -104,7 +103,7 @@ Used together with activeTab to run one function that is part of the package: it
 **storage justification**
 
 ```text
-Keeps data on the device of the user with chrome.storage.local: the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
+Keeps data on the device of the user, in the storage of the extension (storage.local): the text in the box, so that it is still there when the popup opens again, up to five texts that the user saved, and the settings (language, look, theme, PRO switch, reading speed). Nothing is synced and nothing is sent.
 ```
 
 There is no field for host permissions, because the extension has none.

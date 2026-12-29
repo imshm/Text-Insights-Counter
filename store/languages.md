@@ -1,9 +1,9 @@
 # The store description in the other languages
 
 For the tab "Store listing": choose the language in the list at the top, paste the grey block into "Description" and save.
-Title and summary come out of the zip. The summary is only here to read.
+Title and summary come out of the zip. The summary is only here to read. Both stores get these texts, so none of them names a browser.
 
-## Hindi
+## Hindi (hi)
 
 Summary: कैरेक्टर, शब्द, वाक्य और पैराग्राफ़ गिनें। पॉपअप में, या चुने हुए टेक्स्ट पर राइट-क्लिक करके। ऑफ़लाइन चलता है, अकाउंट नहीं चाहिए।
 
@@ -27,10 +27,10 @@ PRO टूल, सब मुफ़्त
 • पाँच वर्शन तक सेव करें और उनमें से दो की तुलना करें
 
 गिनती वैसी, जैसी कोई इंसान करे
-एक इमोजी एक कैरेक्टर है। “Dr. Smith” पर वाक्य खत्म नहीं होता। “।” पर खत्म होने वाले हिंदी वाक्य पहचाने जाते हैं। चीनी, जापानी और थाई में भी गिनती होती है, हालाँकि इनमें स्पेस नहीं होते।
+एक इमोजी एक कैरेक्टर है। “डॉ. शर्मा” पर वाक्य खत्म नहीं होता। “।” पर खत्म होने वाले हिंदी वाक्य पहचाने जाते हैं। चीनी, जापानी और थाई में भी गिनती होती है, हालाँकि इनमें स्पेस नहीं होते।
 
 प्राइवेट
-सब कुछ आपके डिवाइस पर ही होता है। कोई सर्वर नहीं, कोई अकाउंट नहीं, कोई ट्रैकिंग नहीं और कोई विज्ञापन नहीं। आप जो पेज खोलते हैं, एक्सटेंशन के पास उनका एक्सेस नहीं होता। यह आपका चुना हुआ टेक्स्ट सिर्फ़ उसी समय पढ़ता है, जब आप “चुना हुआ टेक्स्ट गिनें” पर क्लिक करते हैं। आप जो सेव करते हैं, वह आपके ब्राउज़र में ही रहता है, और आप उसे कभी भी मिटा सकते हैं।
+सब कुछ आपके डिवाइस पर ही होता है। कोई सर्वर नहीं, कोई अकाउंट नहीं, कोई ट्रैकिंग नहीं और कोई विज्ञापन नहीं। आप जो पेज खोलते हैं, एक्सटेंशन उन्हें नहीं पढ़ता। यह आपका चुना हुआ टेक्स्ट सिर्फ़ उसी समय पढ़ता है, जब आप “चुना हुआ टेक्स्ट गिनें” पर क्लिक करते हैं। आप जो सेव करते हैं, वह आपके ब्राउज़र में ही रहता है, और आप उसे कभी भी मिटा सकते हैं।
 
 सवाल और सुझाव
 https://textinsights.imshyam.in/support
@@ -61,17 +61,17 @@ HERRAMIENTAS PRO, TODO GRATIS
 • Guarda hasta cinco versiones y compara dos de ellas
 
 CUENTA COMO UNA PERSONA
-Un emoji es un carácter. El punto de “Dr. Smith” no termina la oración. Se reconocen las oraciones en hindi que terminan en “।”, y también funciona con chino, japonés y tailandés, aunque no usan espacios.
+Un emoji es un carácter. El punto de “Dra. García” no termina la oración. Se reconocen las oraciones en hindi que terminan en “।”, y también funciona con chino, japonés y tailandés, aunque no usan espacios.
 
 PRIVADO
-Todo ocurre en tu dispositivo. No hay servidor, ni cuenta, ni rastreo, ni publicidad. La extensión no tiene acceso a las páginas que visitas. Solo lee tu selección en el momento en que haces clic en “Contar el texto seleccionado”. Lo que guardas se queda en tu navegador y puedes eliminarlo cuando quieras.
+Todo ocurre en tu dispositivo. No hay servidor, ni cuenta, ni rastreo, ni publicidad. La extensión no lee las páginas que visitas. Solo lee tu selección en el momento en que haces clic en “Contar el texto seleccionado”. Lo que guardas se queda en tu navegador y puedes eliminarlo cuando quieras.
 
 PREGUNTAS E IDEAS (en inglés, por favor)
 https://textinsights.imshyam.in/support
 contact@textinsights.imshyam.in
 ```
 
-## Portuguese, Brazil (pt_BR)
+## Portuguese (Brazil) (pt_BR)
 
 Summary: Conte caracteres, palavras, frases e parágrafos no pop-up ou com o botão direito em um texto selecionado. Offline, sem criar conta.
 
@@ -95,10 +95,10 @@ FERRAMENTAS PRO, TODAS GRÁTIS
 • Salve até cinco versões e compare duas delas
 
 CONTA COMO UMA PESSOA CONTARIA
-Um emoji é um caractere. “Dr. Smith” não termina uma frase. Frases em hindi que terminam com “।” são reconhecidas, e chinês, japonês e tailandês também funcionam, mesmo sem espaços.
+Um emoji é um caractere. “Dr. Lima” não termina uma frase. Frases em hindi que terminam com “।” são reconhecidas, e chinês, japonês e tailandês também funcionam, mesmo sem espaços.
 
 PRIVACIDADE
-Tudo acontece no seu dispositivo. Não há servidor, conta, rastreamento nem publicidade. A extensão não tem acesso às páginas que você visita. Ela só lê a sua seleção no momento em que você clica em “Contar texto selecionado”. O que você salva fica no seu navegador, e você pode excluir quando quiser.
+Tudo acontece no seu dispositivo. Não há servidor, conta, rastreamento nem publicidade. A extensão não lê as páginas que você visita. Ela só lê a sua seleção no momento em que você clica em “Contar texto selecionado”. O que você salva fica no seu navegador, e você pode excluir quando quiser.
 
 PERGUNTAS E IDEIAS (em inglês, por favor)
 https://textinsights.imshyam.in/support
@@ -129,10 +129,10 @@ PRO-TOOLS, ALLE GRATIS
 • Bis zu fünf Fassungen speichern und zwei davon vergleichen
 
 ZÄHLT WIE EIN MENSCH
-Ein Emoji ist ein Zeichen. „Dr. Smith“ beendet keinen Satz. Sätze auf Hindi, die mit „।“ enden, werden erkannt. Auch Chinesisch, Japanisch und Thai funktionieren, obwohl es dort keine Leerzeichen gibt.
+Ein Emoji ist ein Zeichen. „Dr. Schmidt“ beendet keinen Satz. Sätze auf Hindi, die mit „।“ enden, werden erkannt. Auch Chinesisch, Japanisch und Thai funktionieren, obwohl es dort keine Leerzeichen gibt.
 
 PRIVAT
-Alles passiert auf deinem Gerät. Es gibt keinen Server, kein Konto, kein Tracking und keine Werbung. Die Erweiterung hat keinen Zugriff auf die Seiten, die du besuchst. Sie liest deine Markierung nur in dem Moment, in dem du auf „Markierten Text zählen“ klickst. Was du speicherst, bleibt in deinem Browser, und du kannst es jederzeit löschen.
+Alles passiert auf deinem Gerät. Es gibt keinen Server, kein Konto, kein Tracking und keine Werbung. Die Erweiterung liest die Seiten nicht, die du besuchst. Sie liest deine Markierung nur in dem Moment, in dem du auf „Markierten Text zählen“ klickst. Was du speicherst, bleibt in deinem Browser, und du kannst es jederzeit löschen.
 
 FRAGEN UND IDEEN (bitte auf Englisch)
 https://textinsights.imshyam.in/support
@@ -166,7 +166,7 @@ COMPTER COMME UN HUMAIN
 Un emoji est un seul caractère. « M. Dupont » ne termine pas une phrase. Les phrases en hindi qui finissent par « । » sont reconnues, et le chinois, le japonais et le thaï fonctionnent aussi, même sans espaces.
 
 VIE PRIVÉE
-Tout se passe sur votre appareil. Il n’y a ni serveur, ni compte, ni pistage, ni publicité. L’extension n’a pas accès aux pages que vous visitez. Elle lit votre sélection uniquement au moment où vous cliquez sur « Compter le texte sélectionné ». Ce que vous enregistrez reste dans votre navigateur, et vous pouvez le supprimer à tout moment.
+Tout se passe sur votre appareil. Il n’y a ni serveur, ni compte, ni pistage, ni publicité. L’extension ne lit pas les pages que vous visitez. Elle lit votre sélection uniquement au moment où vous cliquez sur « Compter le texte sélectionné ». Ce que vous enregistrez reste dans votre navigateur, et vous pouvez le supprimer à tout moment.
 
 QUESTIONS ET IDÉES (en anglais, s’il vous plaît)
 https://textinsights.imshyam.in/support

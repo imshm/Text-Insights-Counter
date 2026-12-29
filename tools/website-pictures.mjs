@@ -6,19 +6,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { LANGUAGES } from '../extension/lib/languages.js';
+import { PICTURE_TEXTS } from './picture-texts.mjs';
 import { close, icon, photo, photoFile, picture, popup } from './photos.mjs';
 
 const website = process.env.WEBSITE ?? path.join(import.meta.dirname, '../../textinsights-website');
-
-/** The same saying in every language, with an emoji and a short form that does not end a sentence. Short enough for the text box. */
-const TREES = {
-  en: 'The best time to plant a tree was twenty years ago. The second best time is now! 🌳\n\nDr. Smith planted 3 trees. Will you plant one, too?',
-  hi: 'पेड़ लगाने का सबसे अच्छा समय बीस साल पहले था। दूसरा सबसे अच्छा समय अभी है! 🌳\n\nडॉ. शर्मा ने 3 पेड़ लगाए। क्या आप भी एक लगाएँगे?',
-  es: 'El mejor momento para plantar un árbol fue hace 20 años. ¡El segundo mejor es ahora! 🌳\n\nLa Dra. García plantó 3 árboles. ¿Y tú?',
-  pt: 'O melhor momento para plantar uma árvore foi há 20 anos. O segundo melhor é agora! 🌳\n\nO Dr. Lima plantou 3 árvores. E você?',
-  de: 'Die beste Zeit, einen Baum zu pflanzen, war vor 20 Jahren. Die zweitbeste ist jetzt! 🌳\n\nDr. Schmidt hat 3 Bäume gepflanzt. Und du?',
-  fr: 'Le meilleur moment pour planter un arbre\u00A0? Il y a 20 ans. Sinon, maintenant\u00A0! 🌳\n\nM. Dupont en a planté 3. Et vous\u00A0?',
-};
 
 const chosen = process.argv.slice(2);
 for (const language of chosen.length ? chosen : Object.keys(LANGUAGES)) {
@@ -27,7 +18,7 @@ for (const language of chosen.length ? chosen : Object.keys(LANGUAGES)) {
   mkdirSync(folder, { recursive: true });
   for (const look of ['simple', 'new']) {
     for (const theme of ['light', 'dark']) {
-      await photo(`${look}-${theme}`, look, theme, TREES[language], { language });
+      await photo(`${look}-${theme}`, look, theme, PICTURE_TEXTS[language].tree, { language });
       execFileSync('cwebp', ['-quiet', '-q', '86', photoFile(`${look}-${theme}`), '-o', path.join(folder, `${look}-${theme}.webp`)]);
     }
   }
